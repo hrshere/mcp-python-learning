@@ -90,7 +90,7 @@ def chunk_text(text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVE
     return chunks
 
 
-def _checkpoint_identity(chunks: list[dict], dimension: int, max_pages: int) -> str:
+def _checkpoint_identity(chunks: list[dict], dimension: int, max_pages: int, start_page: int = 1) -> str:
     # Bind the checkpoint to the exact extracted content and destination.
     # Only the digest is persisted, including a digest of the Pinecone key.
     config = {
@@ -108,15 +108,43 @@ def _checkpoint_identity(chunks: list[dict], dimension: int, max_pages: int) -> 
         "region": os.getenv("PINECONE_REGION", "us-east-1"),
         "store_account": hashlib.sha256(os.getenv("PINECONE_API_KEY", "").encode()).hexdigest(),
     }
+    if start_page != 1:
+        config["start_page"] = start_page
     return hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
 
 
+def _extract_chunks(start_page: int, max_pages: int) -> tuple[list[dict], int]:
+    """Extract a one-based physical PDF page range, preserving stable page IDs."""
+    if start_page <= 0 or max_pages <= 0:
+        raise ValueError("start_page and max_pages must be positive")
+    reader = PdfReader(PDF_PATH)
+    total_pages = len(reader.pages)
+    if start_page > total_pages:
+        raise ValueError("start_page exceeds the PDF page count")
+    stop = min(start_page - 1 + max_pages, total_pages)
+    chunks = []
+    for page_index in range(start_page - 1, stop):
+        page_text = reader.pages[page_index].extract_text()
+        if page_text and len(page_text.strip()) > 50:
+            for idx, chunk in enumerate(chunk_text(page_text)):
+                chunks.append({
+                    "id": f"page_{page_index + 1}_chunk_{idx + 1}",
+                    "text": chunk,
+                    "page": page_index + 1,
+                    "source": "Harrison's Principles of Internal Medicine 20th Ed.",
+                })
+    return chunks, stop - start_page + 1
+
+
 def run_ingestion(
-    max_pages: int = 50, checkpoint_path: str | None = None, max_embeddings: int | None = None
+    max_pages: int = 50, checkpoint_path: str | None = None, max_embeddings: int | None = None,
+    start_page: int = 1,
 ) -> IngestionReport:
     """Reads PDF, chunks text, generates embeddings, and upserts to Pinecone."""
     if max_pages <= 0:
         raise ValueError("max_pages must be positive")
+    if start_page <= 0:
+        raise ValueError("start_page must be positive")
     if max_embeddings is not None and max_embeddings <= 0:
         raise ValueError("max_embeddings must be positive")
     try:
@@ -131,22 +159,9 @@ def run_ingestion(
         print(f"❌ File not found at {PDF_PATH}")
         sys.exit(1)
 
-    all_chunks = []
     try:
-        reader = PdfReader(PDF_PATH)
-        total_pdf_pages = len(reader.pages)
-        pages_to_process = min(max_pages, total_pdf_pages)
-        print(f"Loaded PDF with {total_pdf_pages} pages. Processing the first {pages_to_process}.")
-        for page_num in range(pages_to_process):
-            page_text = reader.pages[page_num].extract_text()
-            if page_text and len(page_text.strip()) > 50:
-                for idx, chunk in enumerate(chunk_text(page_text)):
-                    all_chunks.append({
-                        "id": f"page_{page_num + 1}_chunk_{idx + 1}",
-                        "text": chunk,
-                        "page": page_num + 1,
-                        "source": "Harrison's Principles of Internal Medicine 20th Ed."
-                    })
+        all_chunks, pages_to_process = _extract_chunks(start_page, max_pages)
+        print(f"Processing {pages_to_process} PDF pages starting at page {start_page}.")
     except Exception as exc:
         return _finish_ingestion(IngestionReport(error=f"PDF processing failed ({type(exc).__name__})."))
 
@@ -162,7 +177,7 @@ def run_ingestion(
         dimension = get_vector_dimension()
         if checkpoint_path:
             checkpoint = IngestionCheckpoint(
-                checkpoint_path, _checkpoint_identity(all_chunks, dimension, max_pages),
+                checkpoint_path, _checkpoint_identity(all_chunks, dimension, max_pages, start_page),
                 {item["id"] for item in all_chunks}, dimension,
             )
             report.resumed = report.uploaded = len(checkpoint.completed)
@@ -250,15 +265,24 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--pages", type=int, default=50, help="Number of pages to ingest")
+    parser.add_argument("--start-page", type=int, default=1, help="First physical PDF page, one-based")
+    parser.add_argument("--preview", action="store_true", help="Count local chunks without calling providers")
     parser.add_argument("--checkpoint", help="Local checkpoint file to create or resume")
     parser.add_argument("--max-embeddings", type=int, help="Maximum embedding calls in this run")
     args = parser.parse_args()
     if args.pages <= 0:
         parser.error("--pages must be positive")
+    if args.start_page <= 0:
+        parser.error("--start-page must be positive")
     if args.max_embeddings is not None and args.max_embeddings <= 0:
         parser.error("--max-embeddings must be positive")
 
+    if args.preview:
+        chunks, count = _extract_chunks(args.start_page, args.pages)
+        print(f"Local preview: {count} PDF pages, {len(chunks)} chunks. No provider calls made.")
+        sys.exit(0)
     result = run_ingestion(
-        max_pages=args.pages, checkpoint_path=args.checkpoint, max_embeddings=args.max_embeddings
+        max_pages=args.pages, checkpoint_path=args.checkpoint, max_embeddings=args.max_embeddings,
+        start_page=args.start_page,
     )
     sys.exit(0 if result.status == "complete" else 1)

@@ -194,6 +194,48 @@ def test_ingestion_rejects_nonpositive_page_limit(max_pages):
         ingest.run_ingestion(max_pages=max_pages)
 
 
+def test_ingestion_selects_physical_page_range(monkeypatch, tmp_path):
+    """A later batch uses original PDF page numbers and skips earlier pages."""
+    embedder, store, _ = setup_ingestion(monkeypatch, tmp_path, synthetic_pages(5))
+    report = ingest.run_ingestion(start_page=3, max_pages=2)
+    assert report.status == "complete"
+    records = [record for call in store.upsert.call_args_list for record in call.args[0]]
+    assert [record.id for record in records] == ["page_3_chunk_1", "page_4_chunk_1"]
+    assert [record.metadata["page"] for record in records] == [3, 4]
+    assert embedder.embed.call_count == 2
+
+
+@pytest.mark.parametrize("start_page", [0, -1])
+def test_ingestion_rejects_invalid_start_page(start_page):
+    """Physical PDF page numbers must be positive."""
+    with pytest.raises(ValueError, match="start_page"):
+        ingest.run_ingestion(start_page=start_page)
+
+
+def test_preview_range_does_not_contact_providers(monkeypatch, tmp_path):
+    """Local extraction preserves IDs without creating external clients."""
+    embedder, store, _ = setup_ingestion(monkeypatch, tmp_path, synthetic_pages(3))
+    chunks, pages = ingest._extract_chunks(2, 10)
+    assert pages == 2
+    assert [chunk["id"] for chunk in chunks] == ["page_2_chunk_1", "page_3_chunk_1"]
+    embedder.embed.assert_not_called()
+    store.upsert.assert_not_called()
+    ingest.get_embedding_provider.assert_not_called()
+    ingest.get_vector_store.assert_not_called()
+    with pytest.raises(ValueError, match="exceeds"):
+        ingest._extract_chunks(4, 1)
+
+
+def test_checkpoint_rejects_changed_start_page(monkeypatch, tmp_path):
+    """A checkpoint cannot be reused for a different page range."""
+    setup_ingestion(monkeypatch, tmp_path, synthetic_pages(4))
+    checkpoint = str(tmp_path / "batch.json")
+    assert ingest.run_ingestion(start_page=1, max_pages=2, checkpoint_path=checkpoint).status == "complete"
+    report = ingest.run_ingestion(start_page=3, max_pages=2, checkpoint_path=checkpoint)
+    assert report.status == "failed"
+    assert "Checkpoint" in report.error
+
+
 def test_resume_reuses_vectors_after_unconfirmed_upload(monkeypatch, tmp_path):
     """Resume confirmed writes and replay cached vectors without paying to embed them again."""
     embedder, store, _ = setup_ingestion(monkeypatch, tmp_path, synthetic_pages(5))
