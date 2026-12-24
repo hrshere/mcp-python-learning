@@ -20,6 +20,9 @@ ENV/
 .env
 .env.local
 
+# Local ingestion checkpoints contain document vectors.
+.checkpoints/
+
 # Database
 *.sqlite3
 *.db

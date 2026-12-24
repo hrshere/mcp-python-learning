@@ -1,5 +1,19 @@
 # Stage 03 Testing and Mocking Plan
 
+## Current status
+
+| Area | Status |
+|---|---|
+| Chunking | Unit tested |
+| AI and vector store interfaces | Implemented, with mocked workflow tests |
+| Pinecone adapter | 14 mocked cases passed, including provisioning and failures |
+| Retrieval | Input and response validation tested. Local cutoff experiments complete. Clinical relevance policy remains open. |
+| Ingestion | Complete, partial and failed outcomes covered with mocks |
+| Gemini adapter edge cases | Provider exceptions and empty responses still need dedicated tests |
+| Live AI and Pinecone | Unverified. Model migration and exit checklist remain open. |
+
+Latest local verification produced **97 passing tests**. Checkpoint resume and embedding-call limits are covered with mocks. The TF-IDF exercise is synthetic and does not validate clinical retrieval quality.
+
 ## Working method
 
 Work through one behavior at a time. Predict the result, write a test, run it, and inspect the result. If it fails, explain why and make the smallest fix. Run the related tests again before committing the small change. Use fake data and mocks for external services.
@@ -15,18 +29,24 @@ Work through one behavior at a time. Predict the result, write a test, run it, a
 ## 2. Gemini embeddings
 
 - [x] Return the vector and send the expected model and text
-- [ ] Simulate an API exception with mock `side_effect` and check for `None`.
-- [ ] Simulate an empty embeddings list and check the current fallback behavior.
+- [ ] Test that the adapter propagates API exceptions and callers handle them.
+- [ ] Test missing or empty embeddings and define the adapter's error contract.
 
 ## 3. Ingestion
 
 - [x] Exit with code 1 when either API key is missing or the PDF is absent
-- [ ] Mock `PdfReader` and service clients to verify the page limit.
-- [ ] Check that empty or very short pages are skipped.
-- [ ] Check IDs, text, page and source metadata in uploaded vectors.
-- [ ] Check reuse of an existing Pinecone index and creation when absent.
-- [ ] Check full batches and the final partial batch.
-- [ ] Check that a failed embedding is skipped and other vectors still upload.
+- [x] Mock `PdfReader` and service clients to verify the page limit.
+- [x] Check that empty or very short pages are skipped.
+- [x] Check IDs, text, page and source metadata in uploaded vectors.
+- [x] Check index reuse and creation in the separate Pinecone adapter tests.
+- [x] Check full batches and the final partial batch.
+- [x] Check that a failed embedding is skipped and other vectors still upload.
+- [x] Check complete, partial and failed reports, invalid vectors, extraction errors and unconfirmed uploads.
+- [x] Test local checkpoint resume, cached vectors, changed configuration and per-run embedding limits with mocks.
+
+The CLI exits unsuccessfully for partial or failed ingestion. A failed upload request has an unknown server outcome, so its batch is reported as unconfirmed and processing stops. These checks use mocks. Verify real write outcomes and recovery during the Stage 03 exit checks.
+
+The optional checkpoint skips confirmed IDs and reuses prepared vectors on resume. The embedding limit counts adapter calls, excluding any internal SDK retries. See [the setup guide](docs/vector_store_configuration.md) for the command and checkpoint precautions.
 
 ## 4. MCP retrieval and tools
 
@@ -66,7 +86,7 @@ Next, repeat with clinician-reviewed labels, an approved reference corpus and th
 
 ## 5. Integration checkpoint
 
-- [ ] Run the full local test suite.
+- [x] Run the full local test suite. Latest run produced 97 passing tests.
 - [ ] Separately verify a small, non-sensitive sample with real services when credentials and a suitable index are available.
 
 ## Review notes
