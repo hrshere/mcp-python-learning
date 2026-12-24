@@ -87,7 +87,7 @@ def main():
     load_dotenv()
     os.environ.update({
         "AI_EMBEDDING_MODEL": "gemini-embedding-001", "AI_VECTOR_DIMENSION": "768",
-        "AI_INDEX_NAME": "mcp-harrison-dev-embed001", "AI_GENERATION_MODEL": "gemini-2.5-flash-lite",
+        "AI_INDEX_NAME": "mcp-harrison-dev-embed001", "AI_GENERATION_MODEL": "gemini-3.5-flash-lite",
     })
     providers = import_module("03_rag_pipeline.ai_providers")
     stores = import_module("03_rag_pipeline.vector_store")
@@ -96,7 +96,7 @@ def main():
     row = run_case(question, ids, embedder, store, providers.get_generation_provider)
     report = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "embedding_model": "gemini-embedding-001", "generation_model": "gemini-2.5-flash-lite",
+        "embedding_model": "gemini-embedding-001", "generation_model": "gemini-3.5-flash-lite",
         "index": "mcp-harrison-dev-embed001", "top_k": 3,
         "gate": "Test-only oracle using provisional passage ID labels; not a clinical rule.",
         "limitations": "Citation labels are checked mechanically. Claim support requires human review.",

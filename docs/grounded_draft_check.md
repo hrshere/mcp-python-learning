@@ -65,6 +65,22 @@ made. See [the top-five ranking](grounded_draft_case_1_top5.json). Increasing
 top-k can recover this example, but does not establish that five is best across
 the evaluation set.
 
+## Selected-passage generation diagnostic
+
+We supplied the known supporting passage locally to Gemini, bypassing Pinecone.
+The initial Flash Lite model request failed with HTTP 404 because it was no
+longer available to new users. The retry with Gemini 3.5 Flash Lite succeeded.
+The draft explained that delayed recording can distort recollection and cited
+PDF page 48, matching the supplied passage. This is one manually checked example.
+
+- [Initial model failure](selected_passage_draft_initial_failure.json)
+- [Successful draft and citation](selected_passage_draft_check.json)
+
+The successful request took about two seconds. No retrieval or upload occurred
+during this diagnostic. The test bypassed the normal top-three search, so it
+does not establish end-to-end retrieval quality. The experiment now selects the
+model that succeeded; the application-wide default was left unchanged.
+
 ## Reproduce
 
 Run the local tests from the project root.

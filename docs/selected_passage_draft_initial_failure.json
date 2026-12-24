@@ -1,0 +1,9 @@
+{
+  "question": "Why record physical examination findings immediately?",
+  "source_id": "page_48_chunk_1",
+  "generation_model": "gemini-2.5-flash-lite",
+  "status": "model_unavailable",
+  "http_status": 404,
+  "response_received": false,
+  "note": "Gemini reported this model is no longer available to new users and recommended Gemini 3.5 Flash Lite. No retrieval or upload was performed."
+}

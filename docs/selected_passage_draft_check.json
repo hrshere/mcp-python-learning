@@ -1,0 +1,17 @@
+{
+  "timestamp_utc": "2026-12-24T18:58:51.986396+00:00",
+  "question": "Why record physical examination findings immediately?",
+  "source_id": "page_48_chunk_1",
+  "source_pdf_page": 48,
+  "generation_model": "gemini-3.5-flash-lite",
+  "generation_calls": 1,
+  "error": null,
+  "retrieval_calls": 0,
+  "response": "Physical examination results should be recorded immediately to prevent them from being affected by memory distortions that can occur hours later [PDF p. 48].",
+  "cites_supplied_page": true,
+  "citation_pages": [
+    48
+  ],
+  "elapsed_ms": 1992.1,
+  "note": "Selected-passage diagnostic only. Citation presence does not prove claim support."
+}
