@@ -1,0 +1,346 @@
+{
+  "timestamp_utc": "2026-12-24T18:18:02.180604+00:00",
+  "model": "gemini-embedding-001",
+  "dimensions": 768,
+  "index": "mcp-harrison-dev-embed001",
+  "top_k": 3,
+  "notes": "Preliminary local labels, not clinician-reviewed. Scores are cosine similarity, not probabilities.",
+  "baseline": {
+    "answerable": 9,
+    "hit_at_3": 0.7777777777777778,
+    "mrr_at_3": 0.5925925925925926,
+    "labeled_precision": 0.25,
+    "unsupported_acceptance": 1.0,
+    "accepted_passages": 36
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "answerable": 9,
+      "hit_at_3": 0.7777777777777778,
+      "mrr_at_3": 0.5925925925925926,
+      "labeled_precision": 0.25,
+      "unsupported_acceptance": 1.0,
+      "accepted_passages": 36
+    },
+    {
+      "threshold": 0.5,
+      "answerable": 9,
+      "hit_at_3": 0.7777777777777778,
+      "mrr_at_3": 0.5925925925925926,
+      "labeled_precision": 0.25,
+      "unsupported_acceptance": 1.0,
+      "accepted_passages": 36
+    },
+    {
+      "threshold": 0.6,
+      "answerable": 9,
+      "hit_at_3": 0.7777777777777778,
+      "mrr_at_3": 0.5925925925925926,
+      "labeled_precision": 0.3333333333333333,
+      "unsupported_acceptance": 0.0,
+      "accepted_passages": 27
+    },
+    {
+      "threshold": 0.7,
+      "answerable": 9,
+      "hit_at_3": 0.5555555555555556,
+      "mrr_at_3": 0.5,
+      "labeled_precision": 0.5,
+      "unsupported_acceptance": 0.0,
+      "accepted_passages": 14
+    },
+    {
+      "threshold": 0.8,
+      "answerable": 9,
+      "hit_at_3": 0.0,
+      "mrr_at_3": 0.0,
+      "labeled_precision": null,
+      "unsupported_acceptance": 0.0,
+      "accepted_passages": 0
+    },
+    {
+      "threshold": 0.9,
+      "answerable": 9,
+      "hit_at_3": 0.0,
+      "mrr_at_3": 0.0,
+      "labeled_precision": null,
+      "unsupported_acceptance": 0.0,
+      "accepted_passages": 0
+    }
+  ],
+  "cases": [
+    {
+      "question": "Why record physical examination findings immediately?",
+      "relevant_ids": [
+        "page_48_chunk_1"
+      ],
+      "matches": [
+        {
+          "id": "page_48_chunk_2",
+          "score": 0.708225906,
+          "page": 48
+        },
+        {
+          "id": "page_47_chunk_12",
+          "score": 0.697676718,
+          "page": 47
+        },
+        {
+          "id": "page_47_chunk_11",
+          "score": 0.680293858,
+          "page": 47
+        }
+      ]
+    },
+    {
+      "question": "When should a clinician document the results of an examination?",
+      "relevant_ids": [
+        "page_48_chunk_1"
+      ],
+      "matches": [
+        {
+          "id": "page_48_chunk_3",
+          "score": 0.674557924,
+          "page": 48
+        },
+        {
+          "id": "page_47_chunk_12",
+          "score": 0.653464317,
+          "page": 47
+        },
+        {
+          "id": "page_48_chunk_2",
+          "score": 0.648714662,
+          "page": 48
+        }
+      ]
+    },
+    {
+      "question": "How can hospitals reduce central-line infections?",
+      "relevant_ids": [
+        "page_51_chunk_1"
+      ],
+      "matches": [
+        {
+          "id": "page_50_chunk_13",
+          "score": 0.655093491,
+          "page": 50
+        },
+        {
+          "id": "page_51_chunk_1",
+          "score": 0.649277687,
+          "page": 51
+        },
+        {
+          "id": "page_49_chunk_8",
+          "score": 0.600892901,
+          "page": 49
+        }
+      ]
+    },
+    {
+      "question": "How can electronic medical records help reduce errors?",
+      "relevant_ids": [
+        "page_51_chunk_2",
+        "page_51_chunk_3"
+      ],
+      "matches": [
+        {
+          "id": "page_51_chunk_2",
+          "score": 0.779543638,
+          "page": 51
+        },
+        {
+          "id": "page_51_chunk_3",
+          "score": 0.730450213,
+          "page": 51
+        },
+        {
+          "id": "page_51_chunk_4",
+          "score": 0.723977625,
+          "page": 51
+        }
+      ]
+    },
+    {
+      "question": "How does new information change the differential diagnosis?",
+      "relevant_ids": [
+        "page_50_chunk_3"
+      ],
+      "matches": [
+        {
+          "id": "page_50_chunk_3",
+          "score": 0.735795379,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_2",
+          "score": 0.712748289,
+          "page": 50
+        },
+        {
+          "id": "page_47_chunk_12",
+          "score": 0.642588377,
+          "page": 47
+        }
+      ]
+    },
+    {
+      "question": "What are the limitations of clinical practice guidelines?",
+      "relevant_ids": [
+        "page_50_chunk_7",
+        "page_50_chunk_8"
+      ],
+      "matches": [
+        {
+          "id": "page_50_chunk_6",
+          "score": 0.750149965,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_7",
+          "score": 0.706155717,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_8",
+          "score": 0.706001639,
+          "page": 50
+        }
+      ]
+    },
+    {
+      "question": "Why is communication important during hospital handoffs?",
+      "relevant_ids": [
+        "page_49_chunk_10"
+      ],
+      "matches": [
+        {
+          "id": "page_49_chunk_10",
+          "score": 0.737976551,
+          "page": 49
+        },
+        {
+          "id": "page_49_chunk_13",
+          "score": 0.644241154,
+          "page": 49
+        },
+        {
+          "id": "page_49_chunk_4",
+          "score": 0.642962337,
+          "page": 49
+        }
+      ]
+    },
+    {
+      "question": "How can a patient history help form a differential diagnosis?",
+      "relevant_ids": [
+        "page_47_chunk_10"
+      ],
+      "matches": [
+        {
+          "id": "page_47_chunk_10",
+          "score": 0.738512397,
+          "page": 47
+        },
+        {
+          "id": "page_47_chunk_9",
+          "score": 0.73347342,
+          "page": 47
+        },
+        {
+          "id": "page_50_chunk_2",
+          "score": 0.700820863,
+          "page": 50
+        }
+      ]
+    },
+    {
+      "question": "What risks can follow investigation of an incidental abnormal finding?",
+      "relevant_ids": [
+        "page_49_chunk_3"
+      ],
+      "matches": [
+        {
+          "id": "page_49_chunk_2",
+          "score": 0.704244316,
+          "page": 49
+        },
+        {
+          "id": "page_49_chunk_1",
+          "score": 0.689805627,
+          "page": 49
+        },
+        {
+          "id": "page_49_chunk_3",
+          "score": 0.677794158,
+          "page": 49
+        }
+      ]
+    },
+    {
+      "question": "What is the recommended treatment for malaria?",
+      "relevant_ids": [],
+      "matches": [
+        {
+          "id": "page_50_chunk_13",
+          "score": 0.524925411,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_8",
+          "score": 0.505084217,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_10",
+          "score": 0.502301157,
+          "page": 50
+        }
+      ]
+    },
+    {
+      "question": "What insulin dose should a patient with diabetes receive?",
+      "relevant_ids": [],
+      "matches": [
+        {
+          "id": "page_51_chunk_5",
+          "score": 0.551025629,
+          "page": 51
+        },
+        {
+          "id": "page_50_chunk_11",
+          "score": 0.549134552,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_4",
+          "score": 0.548588455,
+          "page": 50
+        }
+      ]
+    },
+    {
+      "question": "What is the hospital parking fee?",
+      "relevant_ids": [],
+      "matches": [
+        {
+          "id": "page_49_chunk_8",
+          "score": 0.528657198,
+          "page": 49
+        },
+        {
+          "id": "page_49_chunk_13",
+          "score": 0.516576052,
+          "page": 49
+        },
+        {
+          "id": "page_49_chunk_10",
+          "score": 0.507180572,
+          "page": 49
+        }
+      ]
+    }
+  ]
+}

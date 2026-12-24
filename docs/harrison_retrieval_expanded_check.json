@@ -1,0 +1,613 @@
+{
+  "timestamp_utc": "2026-12-24T18:25:10.975354+00:00",
+  "model": "gemini-embedding-001",
+  "dimensions": 768,
+  "index": "mcp-harrison-dev-embed001",
+  "top_k": 3,
+  "suite": "expanded",
+  "notes": "Preliminary local labels, not clinician-reviewed. Scores are cosine similarity, not probabilities.",
+  "baseline": {
+    "answerable": 16,
+    "hit_at_3": 0.9375,
+    "mrr_at_3": 0.8958333333333334,
+    "labeled_precision": 0.2222222222222222,
+    "unsupported_acceptance": 1.0,
+    "accepted_passages": 72
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "answerable": 16,
+      "hit_at_3": 0.9375,
+      "mrr_at_3": 0.8958333333333334,
+      "labeled_precision": 0.2222222222222222,
+      "unsupported_acceptance": 1.0,
+      "accepted_passages": 72
+    },
+    {
+      "threshold": 0.5,
+      "answerable": 16,
+      "hit_at_3": 0.9375,
+      "mrr_at_3": 0.8958333333333334,
+      "labeled_precision": 0.2222222222222222,
+      "unsupported_acceptance": 1.0,
+      "accepted_passages": 72
+    },
+    {
+      "threshold": 0.6,
+      "answerable": 16,
+      "hit_at_3": 0.9375,
+      "mrr_at_3": 0.8958333333333334,
+      "labeled_precision": 0.27586206896551724,
+      "unsupported_acceptance": 0.75,
+      "accepted_passages": 58
+    },
+    {
+      "threshold": 0.7,
+      "answerable": 16,
+      "hit_at_3": 0.75,
+      "mrr_at_3": 0.7083333333333334,
+      "labeled_precision": 0.6,
+      "unsupported_acceptance": 0.0,
+      "accepted_passages": 20
+    },
+    {
+      "threshold": 0.8,
+      "answerable": 16,
+      "hit_at_3": 0.0625,
+      "mrr_at_3": 0.0625,
+      "labeled_precision": 1.0,
+      "unsupported_acceptance": 0.0,
+      "accepted_passages": 1
+    },
+    {
+      "threshold": 0.9,
+      "answerable": 16,
+      "hit_at_3": 0.0,
+      "mrr_at_3": 0.0,
+      "labeled_precision": null,
+      "unsupported_acceptance": 0.0,
+      "accepted_passages": 0
+    }
+  ],
+  "cases": [
+    {
+      "question": "How often should the physical examination be repeated?",
+      "relevant_ids": [
+        "page_48_chunk_2"
+      ],
+      "matches": [
+        {
+          "id": "page_48_chunk_2",
+          "score": 0.708575606,
+          "page": 48
+        },
+        {
+          "id": "page_47_chunk_12",
+          "score": 0.688701749,
+          "page": 47
+        },
+        {
+          "id": "page_48_chunk_3",
+          "score": 0.670117557,
+          "page": 48
+        }
+      ]
+    },
+    {
+      "question": "Why does putting a patient at ease matter when taking a history?",
+      "relevant_ids": [
+        "page_47_chunk_8"
+      ],
+      "matches": [
+        {
+          "id": "page_47_chunk_8",
+          "score": 0.756002,
+          "page": 47
+        },
+        {
+          "id": "page_47_chunk_10",
+          "score": 0.714670718,
+          "page": 47
+        },
+        {
+          "id": "page_47_chunk_9",
+          "score": 0.712741137,
+          "page": 47
+        }
+      ]
+    },
+    {
+      "question": "What information can family and social history contribute?",
+      "relevant_ids": [
+        "page_47_chunk_9"
+      ],
+      "matches": [
+        {
+          "id": "page_47_chunk_9",
+          "score": 0.757212043,
+          "page": 47
+        },
+        {
+          "id": "page_47_chunk_10",
+          "score": 0.691714883,
+          "page": 47
+        },
+        {
+          "id": "page_47_chunk_8",
+          "score": 0.651980579,
+          "page": 47
+        }
+      ]
+    },
+    {
+      "question": "Why can apparently precise diagnostic tests be misleading?",
+      "relevant_ids": [
+        "page_48_chunk_4"
+      ],
+      "matches": [
+        {
+          "id": "page_48_chunk_4",
+          "score": 0.702631831,
+          "page": 48
+        },
+        {
+          "id": "page_49_chunk_2",
+          "score": 0.690191627,
+          "page": 49
+        },
+        {
+          "id": "page_50_chunk_3",
+          "score": 0.67249769,
+          "page": 50
+        }
+      ]
+    },
+    {
+      "question": "What should be considered when repeating an unexpected abnormal lab result?",
+      "relevant_ids": [
+        "page_49_chunk_1"
+      ],
+      "matches": [
+        {
+          "id": "page_49_chunk_1",
+          "score": 0.702526212,
+          "page": 49
+        },
+        {
+          "id": "page_48_chunk_4",
+          "score": 0.664668262,
+          "page": 48
+        },
+        {
+          "id": "page_48_chunk_6",
+          "score": 0.641534209,
+          "page": 48
+        }
+      ]
+    },
+    {
+      "question": "How are sensitivity and specificity used to describe a test?",
+      "relevant_ids": [
+        "page_50_chunk_5"
+      ],
+      "matches": [
+        {
+          "id": "page_50_chunk_5",
+          "score": 0.658427298,
+          "page": 50
+        },
+        {
+          "id": "page_49_chunk_2",
+          "score": 0.642848492,
+          "page": 49
+        },
+        {
+          "id": "page_48_chunk_5",
+          "score": 0.597654164,
+          "page": 48
+        }
+      ]
+    },
+    {
+      "question": "Why might practice guidelines fail to fit an individual patient?",
+      "relevant_ids": [
+        "page_50_chunk_7"
+      ],
+      "matches": [
+        {
+          "id": "page_50_chunk_6",
+          "score": 0.757556856,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_8",
+          "score": 0.754852474,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_7",
+          "score": 0.727875233,
+          "page": 50
+        }
+      ]
+    },
+    {
+      "question": "What characteristics can be used to stratify patients in precision medicine?",
+      "relevant_ids": [
+        "page_50_chunk_8"
+      ],
+      "matches": [
+        {
+          "id": "page_50_chunk_8",
+          "score": 0.703249276,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_9",
+          "score": 0.700510144,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_10",
+          "score": 0.650116682,
+          "page": 50
+        }
+      ]
+    },
+    {
+      "question": "What subjective aspects of health can outcome assessments capture?",
+      "relevant_ids": [
+        "page_50_chunk_11"
+      ],
+      "matches": [
+        {
+          "id": "page_50_chunk_11",
+          "score": 0.72087872,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_12",
+          "score": 0.681970119,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_10",
+          "score": 0.619043469,
+          "page": 50
+        }
+      ]
+    },
+    {
+      "question": "How can a medical home support transitions between care settings?",
+      "relevant_ids": [
+        "page_49_chunk_12"
+      ],
+      "matches": [
+        {
+          "id": "page_49_chunk_12",
+          "score": 0.646398485,
+          "page": 49
+        },
+        {
+          "id": "page_49_chunk_10",
+          "score": 0.639529824,
+          "page": 49
+        },
+        {
+          "id": "page_49_chunk_4",
+          "score": 0.611945391,
+          "page": 49
+        }
+      ]
+    },
+    {
+      "question": "How can electronic ordering help prevent medication errors?",
+      "relevant_ids": [
+        "page_50_chunk_13",
+        "page_51_chunk_2"
+      ],
+      "matches": [
+        {
+          "id": "page_51_chunk_2",
+          "score": 0.702640176,
+          "page": 51
+        },
+        {
+          "id": "page_50_chunk_13",
+          "score": 0.667842269,
+          "page": 50
+        },
+        {
+          "id": "page_51_chunk_3",
+          "score": 0.624856293,
+          "page": 51
+        }
+      ]
+    },
+    {
+      "question": "What risks arise when clinicians copy earlier notes into new records?",
+      "relevant_ids": [
+        "page_51_chunk_4"
+      ],
+      "matches": [
+        {
+          "id": "page_51_chunk_4",
+          "score": 0.657581091,
+          "page": 51
+        },
+        {
+          "id": "page_51_chunk_3",
+          "score": 0.610748768,
+          "page": 51
+        },
+        {
+          "id": "page_49_chunk_4",
+          "score": 0.558620393,
+          "page": 49
+        }
+      ]
+    },
+    {
+      "question": "How should incidental findings influence decisions about pursuing tests?",
+      "relevant_ids": [
+        "page_47_chunk_6",
+        "page_49_chunk_3"
+      ],
+      "matches": [
+        {
+          "id": "page_49_chunk_2",
+          "score": 0.685672641,
+          "page": 49
+        },
+        {
+          "id": "page_48_chunk_6",
+          "score": 0.661498249,
+          "page": 48
+        },
+        {
+          "id": "page_49_chunk_1",
+          "score": 0.660635054,
+          "page": 49
+        }
+      ]
+    },
+    {
+      "question": "Why examine a patient even when diagnostic tests are already available?",
+      "relevant_ids": [
+        "page_48_chunk_3"
+      ],
+      "matches": [
+        {
+          "id": "page_48_chunk_3",
+          "score": 0.808018565,
+          "page": 48
+        },
+        {
+          "id": "page_48_chunk_2",
+          "score": 0.783696175,
+          "page": 48
+        },
+        {
+          "id": "page_47_chunk_12",
+          "score": 0.752315342,
+          "page": 47
+        }
+      ]
+    },
+    {
+      "question": "What role does clinical judgment play when evidence is limited?",
+      "relevant_ids": [
+        "page_50_chunk_4"
+      ],
+      "matches": [
+        {
+          "id": "page_50_chunk_4",
+          "score": 0.739602923,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_8",
+          "score": 0.668993354,
+          "page": 50
+        },
+        {
+          "id": "page_50_chunk_3",
+          "score": 0.654334366,
+          "page": 50
+        }
+      ]
+    },
+    {
+      "question": "Why is communication difficult in team-based care?",
+      "relevant_ids": [
+        "page_49_chunk_6"
+      ],
+      "matches": [
+        {
+          "id": "page_49_chunk_6",
+          "score": 0.733222127,
+          "page": 49
+        },
+        {
+          "id": "page_49_chunk_5",
+          "score": 0.724831879,
+          "page": 49
+        },
+        {
+          "id": "page_49_chunk_4",
+          "score": 0.679872394,
+          "page": 49
+        }
+      ]
+    },
+    {
+      "question": "How many minutes should elapse between repeat physical examinations?",
+      "relevant_ids": [],
+      "matches": [
+        {
+          "id": "page_48_chunk_2",
+          "score": 0.649394512,
+          "page": 48
+        },
+        {
+          "id": "page_47_chunk_12",
+          "score": 0.626927257,
+          "page": 47
+        },
+        {
+          "id": "page_48_chunk_3",
+          "score": 0.621387541,
+          "page": 48
+        }
+      ]
+    },
+    {
+      "question": "What exact interval in hours is recommended for repeating an abnormal lab test?",
+      "relevant_ids": [],
+      "matches": [
+        {
+          "id": "page_49_chunk_1",
+          "score": 0.663733,
+          "page": 49
+        },
+        {
+          "id": "page_48_chunk_4",
+          "score": 0.634599745,
+          "page": 48
+        },
+        {
+          "id": "page_48_chunk_5",
+          "score": 0.621851623,
+          "page": 48
+        }
+      ]
+    },
+    {
+      "question": "What concentration of antiseptic should be used for central-line insertion?",
+      "relevant_ids": [],
+      "matches": [
+        {
+          "id": "page_50_chunk_13",
+          "score": 0.56218034,
+          "page": 50
+        },
+        {
+          "id": "page_51_chunk_1",
+          "score": 0.556848347,
+          "page": 51
+        },
+        {
+          "id": "page_49_chunk_9",
+          "score": 0.536786199,
+          "page": 49
+        }
+      ]
+    },
+    {
+      "question": "What is the numerical sensitivity of MRI for pulmonary embolism?",
+      "relevant_ids": [],
+      "matches": [
+        {
+          "id": "page_49_chunk_2",
+          "score": 0.603602886,
+          "page": 49
+        },
+        {
+          "id": "page_48_chunk_2",
+          "score": 0.530827,
+          "page": 48
+        },
+        {
+          "id": "page_50_chunk_4",
+          "score": 0.520959914,
+          "page": 50
+        }
+      ]
+    },
+    {
+      "question": "What sample size does the HCAHPS survey require?",
+      "relevant_ids": [],
+      "matches": [
+        {
+          "id": "page_50_chunk_12",
+          "score": 0.576717257,
+          "page": 50
+        },
+        {
+          "id": "page_49_chunk_10",
+          "score": 0.533073545,
+          "page": 49
+        },
+        {
+          "id": "page_49_chunk_13",
+          "score": 0.529967546,
+          "page": 49
+        }
+      ]
+    },
+    {
+      "question": "What is the maximum permitted medication error rate per hospital?",
+      "relevant_ids": [],
+      "matches": [
+        {
+          "id": "page_50_chunk_13",
+          "score": 0.63529861,
+          "page": 50
+        },
+        {
+          "id": "page_51_chunk_2",
+          "score": 0.56963408,
+          "page": 51
+        },
+        {
+          "id": "page_51_chunk_1",
+          "score": 0.558062,
+          "page": 51
+        }
+      ]
+    },
+    {
+      "question": "How much does it cost to install an electronic medical record system?",
+      "relevant_ids": [],
+      "matches": [
+        {
+          "id": "page_51_chunk_3",
+          "score": 0.681170583,
+          "page": 51
+        },
+        {
+          "id": "page_51_chunk_4",
+          "score": 0.642163515,
+          "page": 51
+        },
+        {
+          "id": "page_51_chunk_2",
+          "score": 0.637773395,
+          "page": 51
+        }
+      ]
+    },
+    {
+      "question": "Which specific antibiotic dose is recommended for central-line infection prevention?",
+      "relevant_ids": [],
+      "matches": [
+        {
+          "id": "page_50_chunk_13",
+          "score": 0.602000833,
+          "page": 50
+        },
+        {
+          "id": "page_51_chunk_1",
+          "score": 0.551979601,
+          "page": 51
+        },
+        {
+          "id": "page_49_chunk_9",
+          "score": 0.512230694,
+          "page": 49
+        }
+      ]
+    }
+  ]
+}
