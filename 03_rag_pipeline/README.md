@@ -1,5 +1,9 @@
 # Module 03: RAG Pipeline with Pinecone Vector DB
 
+The pipeline uses separate [AI provider contracts](../docs/ai_provider_configuration.md) and a [vector store contract](../docs/vector_store_configuration.md). Pinecone is the current store adapter.
+
+Run `python 03_rag_pipeline/setup_vector_store.py` from the project root to provision the configured index before ingestion. This command contacts Pinecone and can create a billable index.
+
 In this module, we build an end-to-end RAG (Retrieval-Augmented Generation) pipeline integrated with an MCP tool:
 
 ## 🎯 Architecture
