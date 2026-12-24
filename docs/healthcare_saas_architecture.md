@@ -166,6 +166,25 @@ The current prototype searches reference passages and generates suggestions. Con
 
 If patient notes are indexed later, enforce tenant and care team authorization on every retrieval. Use tenant namespaces or separate indexes as appropriate, with server-controlled selection and additional access checks. Include tenant boundaries in file storage, caches, queues and logs.
 
+### Conversation context and retrieval
+
+The proposed AI component includes a context and orchestration layer alongside retrieval and generation. The application owns identity, workspace membership, encounter access and persistence. It supplies only authorized context to the AI layer.
+
+The current `_query_harrison_knowledge()` function is stateless. It embeds the query it receives and searches the reference index. It has no conversation history or patient session awareness.
+
+```mermaid
+flowchart TD
+    Q[Doctor's question] --> A[Application checks workspace and encounter access]
+    A --> C[AI context layer selects relevant session history]
+    C --> R[Reference retrieval using standalone question]
+    R --> G[Generate draft with authorized context and references]
+    G --> D[Doctor reviews draft]
+```
+
+For a follow-up such as “What tests confirm it?”, the context layer can rewrite the question using the relevant authorized conversation. For a new topic, search independently. If the reference is ambiguous, ask the doctor to clarify. Use bounded history and keep sessions separate by workspace and encounter. Switching either starts a separate clinical context. Recheck access before loading history or calling tools.
+
+This layer is proposed work. Test follow-up resolution, fresh questions, ambiguous references and workspace or encounter switches separately from stateless retrieval. Decide history limits and retention with the pilot team before processing real patient data.
+
 ## Future voice assistance
 
 The current product focus is helping doctors during consultations. Optional voice dictation can turn a doctor's spoken observations into a draft encounter note. Sarvam AI is one candidate for speech recognition and speech synthesis, including Indian languages. Evaluate its language coverage and terms for the pilot before choosing a provider.

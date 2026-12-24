@@ -6,6 +6,9 @@ via Pinecone Vector DB.
 """
 
 import sys
+from collections.abc import Mapping
+from math import isfinite
+from numbers import Real
 from dotenv import load_dotenv
 from mcp.server.mcpserver import MCPServer
 
@@ -30,22 +33,36 @@ def _query_harrison_knowledge(query: str) -> str:
     Args:
         query: Clinical question or symptom description to research in medical literature.
     """
+    if not isinstance(query, str) or not query.strip():
+        raise ReferenceUnavailableError("Query must not be blank.")
+
     try:
         embedder = get_embedding_provider()
-        store = get_vector_store()
 
         # Generate query vector
         query_vector = embedder.embed(query)
+        if not isinstance(query_vector, list) or not query_vector or any(
+            isinstance(value, bool) or not isinstance(value, Real) or not isfinite(value)
+            for value in query_vector
+        ):
+            raise ValueError("Embedding provider returned an invalid query vector.")
 
+        store = get_vector_store()
         matches = store.query(vector=query_vector, top_k=3)
 
         output_passages = []
         for match in matches:
-            page = match.metadata.get("page", "Unknown")
-            text = match.metadata.get("text", "")
-            score = round(match.score, 4)
-            if not text.strip():
+            metadata = getattr(match, "metadata", None)
+            score = getattr(match, "score", None)
+            if not isinstance(metadata, Mapping):
                 continue
+            text = metadata.get("text")
+            if not isinstance(text, str) or not text.strip():
+                continue
+            if isinstance(score, bool) or not isinstance(score, Real) or not isfinite(score):
+                continue
+            page = metadata.get("page", "Unknown")
+            score = round(score, 4)
             output_passages.append(
                 f"--- [Ref: Harrison's 20th Ed, Page {page} | Relevance Score: {score}] ---\n{text}"
             )
