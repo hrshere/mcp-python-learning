@@ -53,3 +53,23 @@ def test_suggestion_uses_retrieved_reference(monkeypatch, tool_name):
     assert result == "Synthetic draft"
     generator.generate.assert_called_once()
     assert "Synthetic reference" in generator.generate.call_args.args[0]
+
+
+@pytest.mark.parametrize("tool_name", ["generate_emergency_differential", "suggest_triage_followup_questions"])
+@pytest.mark.parametrize("failure", ["setup", "generation"])
+def test_suggestion_reports_generation_failure_without_provider_details(monkeypatch, tool_name, failure):
+    """A failed generation is clearly reported without exposing provider errors."""
+    monkeypatch.setattr(server, "_query_harrison_knowledge", lambda _: "Synthetic reference")
+    generator = Mock()
+    if failure == "setup":
+        factory = Mock(side_effect=RuntimeError("Sensitive provider details"))
+    else:
+        factory = Mock(return_value=generator)
+        generator.generate.side_effect = RuntimeError("Sensitive provider details")
+    monkeypatch.setattr(server, "get_generation_provider", factory)
+
+    result = getattr(server, tool_name)("Synthetic intake")
+
+    assert "error" in result.lower()
+    assert "Sensitive provider details" not in result
+    assert "Synthetic reference" in result

@@ -123,8 +123,8 @@ Generate a structured checklist for the Triage Nurse:
 3. Immediate Vitals/Physical Exam Signs to verify before physician evaluation.
 """
         return generator.generate(prompt)
-    except Exception as e:
-        return f"Triage Protocol Error: {str(e)}\n\nRaw Harrison Passages:\n{reference_passages}"
+    except Exception:
+        return f"Triage generation error. No draft was generated.\n\nRetrieved passages:\n{reference_passages}"
 
 
 @mcp.tool()
@@ -159,8 +159,8 @@ Provide a concise, high-efficiency Clinical Summary for the Doctor:
 3. Key Clinical Pearl / Red Flag warning from Harrison's.
 """
         return generator.generate(prompt)
-    except Exception as e:
-        return f"Differential Error: {str(e)}\n\nRaw Harrison Passages:\n{reference_passages}"
+    except Exception:
+        return f"Differential generation error. No draft was generated.\n\nRetrieved passages:\n{reference_passages}"
 
 
 if __name__ == "__main__":

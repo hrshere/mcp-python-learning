@@ -12,7 +12,8 @@ class GeminiEmbeddingProvider:
         if self.output_dimension is not None:
             options["config"] = {"output_dimensionality": self.output_dimension}
         response = self.client.models.embed_content(model=self.model, contents=text, **options)
-        values = response.embeddings[0].values
+        embeddings = getattr(response, "embeddings", None)
+        values = getattr(embeddings[0], "values", None) if embeddings else None
         if not values:
             raise ValueError("Embedding provider returned an empty vector")
         return list(values)

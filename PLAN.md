@@ -21,10 +21,10 @@ This is an early review, not clinical validation. Clearly label simulated output
 | Pinecone adapter | 14 mocked cases passed, including provisioning and failures |
 | Retrieval | Input and response validation tested. Local cutoff experiments complete. Clinical relevance policy remains open. |
 | Ingestion | Complete, partial and failed outcomes covered with mocks |
-| Gemini adapter edge cases | Provider exceptions and empty responses still need dedicated tests |
+| Gemini adapter edge cases | Timeout propagation, empty responses and configured embedding dimensions are mock tested |
 | Live AI and Pinecone | Unverified. Model migration and exit checklist remain open. |
 
-Latest local verification produced **97 passing tests**. Checkpoint resume and embedding-call limits are covered with mocks. The TF-IDF exercise is synthetic and does not validate clinical retrieval quality.
+Latest local verification produced **111 passing tests**. Checkpoint resume and embedding-call limits are covered with mocks. The TF-IDF exercise is synthetic and does not validate clinical retrieval quality.
 
 ## Working method
 
@@ -41,8 +41,9 @@ Work through one behavior at a time. Predict the result, write a test, run it, a
 ## 2. Gemini embeddings
 
 - [x] Return the vector and send the expected model and text
-- [ ] Test that the adapter propagates API exceptions and callers handle them.
-- [ ] Test missing or empty embeddings and define the adapter's error contract.
+- [x] Test that the adapter propagates API exceptions and callers handle them.
+- [x] Test missing or empty embeddings and define the adapter's error contract.
+- [x] Test configured embedding dimensions and generation success, empty responses and timeouts.
 
 ## 3. Ingestion
 
@@ -66,7 +67,7 @@ The optional checkpoint skips confirmed IDs and reuses prepared vectors on resum
 - [x] Check empty results, blank queries, invalid embeddings, malformed matches and service errors.
 - [ ] Decide on a relevance threshold and test it if adopted.
 - [x] Mock generation for both clinical tools and check that retrieved context is supplied.
-- [ ] Test generation failures and decide how to handle missing or failed retrieval before generation.
+- [x] Test generation failures and skip generation when retrieval fails. Report generation errors without exposing provider details.
 
 Retrieval unit tests use synthetic responses. The implementation rejects blank queries and invalid query vectors, skips malformed matches, and reports an error when no usable passages remain. It still accepts low finite scores. Select a relevance policy only after evaluating representative queries and citations with an appropriate reviewer. The current formatter assumes all results come from Harrison's, so keep the index dedicated to that source until source validation and citation handling are extended.
 
@@ -98,7 +99,7 @@ Next, repeat with clinician-reviewed labels, an approved reference corpus and th
 
 ## 5. Integration checkpoint
 
-- [x] Run the full local test suite. Latest run produced 97 passing tests.
+- [x] Run the full local test suite. Latest run produced 111 passing tests.
 - [ ] Separately verify a small, non-sensitive sample with real services when credentials and a suitable index are available.
 
 ## Review notes
