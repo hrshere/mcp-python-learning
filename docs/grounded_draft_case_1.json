@@ -1,0 +1,39 @@
+{
+  "timestamp_utc": "2026-12-24T18:49:55.197321+00:00",
+  "embedding_model": "gemini-embedding-001",
+  "generation_model": "gemini-2.5-flash-lite",
+  "index": "mcp-harrison-dev-embed001",
+  "top_k": 3,
+  "gate": "Test-only oracle using provisional passage ID labels; not a clinical rule.",
+  "limitations": "Citation labels are checked mechanically. Claim support requires human review.",
+  "case_number": 1,
+  "cases": [
+    {
+      "question": "Why record physical examination findings immediately?",
+      "relevant_ids": [
+        "page_48_chunk_1"
+      ],
+      "generation_calls": 0,
+      "matches": [
+        {
+          "id": "page_48_chunk_2",
+          "score": 0.708225906,
+          "page": 48
+        },
+        {
+          "id": "page_47_chunk_12",
+          "score": 0.697676718,
+          "page": 47
+        },
+        {
+          "id": "page_47_chunk_11",
+          "score": 0.680293858,
+          "page": 47
+        }
+      ],
+      "status": "insufficient_evidence",
+      "response": "I couldn't find sufficient supporting evidence in the available references. Please consult another approved reference.",
+      "elapsed_ms": 1574.0
+    }
+  ]
+}
