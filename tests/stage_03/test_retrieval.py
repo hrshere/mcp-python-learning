@@ -45,6 +45,17 @@ def test_retrieval_formats_passages_and_queries_with_embedding(providers):
     )
 
 
+def test_retrieval_can_opt_into_chapter_navigation(providers, monkeypatch):
+    """The MCP retrieval path uses navigation only when explicitly enabled."""
+    _, store = providers
+    monkeypatch.setenv("HARRISON_CHAPTER_ROUTING", "true")
+    navigation = Mock(return_value=[match(0.9, {"page": 54, "text": "Synthetic passage"})])
+    monkeypatch.setattr(server, "search_with_navigation", navigation)
+    assert "Synthetic passage" in server._query_harrison_knowledge("Synthetic query")
+    navigation.assert_called_once_with(store, "Synthetic query", [0.1, 0.2, 0.3], top_k=3)
+    store.query.assert_not_called()
+
+
 def test_retrieval_raises_when_no_matches(providers):
     """Report an empty search as unavailable."""
     with pytest.raises(server.ReferenceUnavailableError, match="No matching"):

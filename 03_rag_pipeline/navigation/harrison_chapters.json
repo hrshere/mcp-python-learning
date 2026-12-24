@@ -1,0 +1,470 @@
+[
+  {
+    "chapter": 1,
+    "title": "The Practice of Medicine",
+    "start_page": 47,
+    "end_page": 54
+  },
+  {
+    "chapter": 2,
+    "title": "Promoting Good Health",
+    "start_page": 54,
+    "end_page": 59
+  },
+  {
+    "chapter": 3,
+    "title": "Decision-Making in Clinical Medicine",
+    "start_page": 59,
+    "end_page": 68
+  },
+  {
+    "chapter": 4,
+    "title": "Screening and Prevention of Disease",
+    "start_page": 68,
+    "end_page": 73
+  },
+  {
+    "chapter": 5,
+    "title": "Health Care Systems in Developed Countries",
+    "start_page": 73,
+    "end_page": 79
+  },
+  {
+    "chapter": 6,
+    "title": "The Safety and Quality of Health Care",
+    "start_page": 79,
+    "end_page": 83
+  },
+  {
+    "chapter": 7,
+    "title": "Racial and Ethnic Disparities in Health Care",
+    "start_page": 83,
+    "end_page": 90
+  },
+  {
+    "chapter": 8,
+    "title": "Ethical Issues in Clinical Medicine",
+    "start_page": 90,
+    "end_page": 93
+  },
+  {
+    "chapter": 9,
+    "title": "Palliative and End-of-Life Care",
+    "start_page": 93,
+    "end_page": 111
+  },
+  {
+    "chapter": 10,
+    "title": "Pain: Pathophysiology and Management",
+    "start_page": 111,
+    "end_page": 119
+  },
+  {
+    "chapter": 11,
+    "title": "Chest Discomfort",
+    "start_page": 119,
+    "end_page": 127
+  },
+  {
+    "chapter": 12,
+    "title": "Abdominal Pain",
+    "start_page": 127,
+    "end_page": 131
+  },
+  {
+    "chapter": 13,
+    "title": "Headache",
+    "start_page": 131,
+    "end_page": 135
+  },
+  {
+    "chapter": 14,
+    "title": "Back and Neck Pain",
+    "start_page": 135,
+    "end_page": 148
+  },
+  {
+    "chapter": 15,
+    "title": "Fever",
+    "start_page": 148,
+    "end_page": 151
+  },
+  {
+    "chapter": 16,
+    "title": "Fever and Rash",
+    "start_page": 151,
+    "end_page": 160
+  },
+  {
+    "chapter": 17,
+    "title": "Fever of Unknown Origin",
+    "start_page": 160,
+    "end_page": 168
+  },
+  {
+    "chapter": 18,
+    "title": "Syncope",
+    "start_page": 168,
+    "end_page": 175
+  },
+  {
+    "chapter": 19,
+    "title": "Dizziness and Vertigo",
+    "start_page": 175,
+    "end_page": 178
+  },
+  {
+    "chapter": 20,
+    "title": "Fatigue",
+    "start_page": 178,
+    "end_page": 181
+  },
+  {
+    "chapter": 21,
+    "title": "Neurologic Causes of Weakness and Paralysis",
+    "start_page": 181,
+    "end_page": 185
+  },
+  {
+    "chapter": 22,
+    "title": "Numbness, Tingling, and Sensory Loss",
+    "start_page": 185,
+    "end_page": 189
+  },
+  {
+    "chapter": 23,
+    "title": "Gait Disorders, Imbalance, and Falls",
+    "start_page": 189,
+    "end_page": 193
+  },
+  {
+    "chapter": 24,
+    "title": "Confusion and Delirium",
+    "start_page": 193,
+    "end_page": 198
+  },
+  {
+    "chapter": 25,
+    "title": "Dementia",
+    "start_page": 198,
+    "end_page": 203
+  },
+  {
+    "chapter": 26,
+    "title": "Aphasia, Memory Loss, Hemispatial Neglect, Frontal Syndromes, and Other Cerebral Disorders",
+    "start_page": 203,
+    "end_page": 212
+  },
+  {
+    "chapter": 27,
+    "title": "Sleep Disorders",
+    "start_page": 212,
+    "end_page": 223
+  },
+  {
+    "chapter": 28,
+    "title": "Disorders of the Eye",
+    "start_page": 223,
+    "end_page": 240
+  },
+  {
+    "chapter": 29,
+    "title": "Disorders of Smell and Taste",
+    "start_page": 240,
+    "end_page": 246
+  },
+  {
+    "chapter": 30,
+    "title": "Disorders of Hearing",
+    "start_page": 246,
+    "end_page": 254
+  },
+  {
+    "chapter": 31,
+    "title": "Sore Throat, Earache, and Upper Respiratory Symptoms",
+    "start_page": 254,
+    "end_page": 265
+  },
+  {
+    "chapter": 32,
+    "title": "Oral Manifestations of Disease",
+    "start_page": 265,
+    "end_page": 272
+  },
+  {
+    "chapter": 33,
+    "title": "Dyspnea",
+    "start_page": 272,
+    "end_page": 276
+  },
+  {
+    "chapter": 34,
+    "title": "Cough",
+    "start_page": 276,
+    "end_page": 278
+  },
+  {
+    "chapter": 35,
+    "title": "Hemoptysis",
+    "start_page": 278,
+    "end_page": 280
+  },
+  {
+    "chapter": 36,
+    "title": "Hypoxia and Cyanosis",
+    "start_page": 280,
+    "end_page": 283
+  },
+  {
+    "chapter": 37,
+    "title": "Edema",
+    "start_page": 283,
+    "end_page": 286
+  },
+  {
+    "chapter": 38,
+    "title": "Approach to the Patient with a Heart Murmur",
+    "start_page": 286,
+    "end_page": 295
+  },
+  {
+    "chapter": 39,
+    "title": "Palpitations",
+    "start_page": 295,
+    "end_page": 295
+  },
+  {
+    "chapter": 40,
+    "title": "Dysphagia",
+    "start_page": 295,
+    "end_page": 299
+  },
+  {
+    "chapter": 41,
+    "title": "Nausea, Vomiting, and Indigestion",
+    "start_page": 299,
+    "end_page": 305
+  },
+  {
+    "chapter": 42,
+    "title": "Diarrhea and Constipation",
+    "start_page": 305,
+    "end_page": 316
+  },
+  {
+    "chapter": 43,
+    "title": "Unintentional Weight Loss",
+    "start_page": 316,
+    "end_page": 318
+  },
+  {
+    "chapter": 44,
+    "title": "Gastrointestinal Bleeding",
+    "start_page": 318,
+    "end_page": 322
+  },
+  {
+    "chapter": 45,
+    "title": "Jaundice",
+    "start_page": 322,
+    "end_page": 327
+  },
+  {
+    "chapter": 46,
+    "title": "Abdominal Swelling and Ascites",
+    "start_page": 327,
+    "end_page": 331
+  },
+  {
+    "chapter": 47,
+    "title": "Dysuria, Bladder Pain, and the Interstitial Cystitis/ Bladder Pain Syndrome",
+    "start_page": 331,
+    "end_page": 334
+  },
+  {
+    "chapter": 48,
+    "title": "Azotemia and Urinary Abnormalities",
+    "start_page": 334,
+    "end_page": 341
+  },
+  {
+    "chapter": 49,
+    "title": "Fluid and Electrolyte Disturbances",
+    "start_page": 341,
+    "end_page": 358
+  },
+  {
+    "chapter": 50,
+    "title": "Hypercalcemia and Hypocalcemia",
+    "start_page": 358,
+    "end_page": 361
+  },
+  {
+    "chapter": 51,
+    "title": "Acidosis and Alkalosis",
+    "start_page": 361,
+    "end_page": 370
+  },
+  {
+    "chapter": 52,
+    "title": "Approach to the Patient with a Skin Disorder",
+    "start_page": 370,
+    "end_page": 375
+  },
+  {
+    "chapter": 53,
+    "title": "Eczema, Psoriasis, Cutaneous Infections, Acne, and Other Common Skin Disorders",
+    "start_page": 375,
+    "end_page": 385
+  },
+  {
+    "chapter": 54,
+    "title": "Skin Manifestations of Internal Disease",
+    "start_page": 385,
+    "end_page": 401
+  },
+  {
+    "chapter": 55,
+    "title": "Immunologically Mediated Skin Diseases",
+    "start_page": 401,
+    "end_page": 408
+  },
+  {
+    "chapter": 56,
+    "title": "Cutaneous Drug Reactions",
+    "start_page": 408,
+    "end_page": 418
+  },
+  {
+    "chapter": 57,
+    "title": "Photosensitivity and Other Reactions to Light",
+    "start_page": 418,
+    "end_page": 425
+  },
+  {
+    "chapter": 58,
+    "title": "Interpreting Peripheral Blood Smears",
+    "start_page": 425,
+    "end_page": 431
+  },
+  {
+    "chapter": 59,
+    "title": "Anemia and Polycythemia",
+    "start_page": 431,
+    "end_page": 440
+  },
+  {
+    "chapter": 60,
+    "title": "Disorders of Granulocytes and Monocytes",
+    "start_page": 440,
+    "end_page": 450
+  },
+  {
+    "chapter": 61,
+    "title": "Bleeding and Thrombosis",
+    "start_page": 450,
+    "end_page": 457
+  },
+  {
+    "chapter": 62,
+    "title": "Enlargement of Lymph Nodes and Spleen",
+    "start_page": 457,
+    "end_page": 465
+  },
+  {
+    "chapter": 63,
+    "title": "Principles of Clinical Pharmacology",
+    "start_page": 465,
+    "end_page": 475
+  },
+  {
+    "chapter": 64,
+    "title": "Pharmacogenomics",
+    "start_page": 475,
+    "end_page": 481
+  },
+  {
+    "chapter": 65,
+    "title": "Approach to the Patient with Cancer",
+    "start_page": 481,
+    "end_page": 489
+  },
+  {
+    "chapter": 66,
+    "title": "Prevention and Early Detection of Cancer",
+    "start_page": 489,
+    "end_page": 498
+  },
+  {
+    "chapter": 67,
+    "title": "Cancer Genetics",
+    "start_page": 498,
+    "end_page": 507
+  },
+  {
+    "chapter": 68,
+    "title": "Cancer Cell Biology",
+    "start_page": 507,
+    "end_page": 526
+  },
+  {
+    "chapter": 69,
+    "title": "Principles of Cancer Treatment",
+    "start_page": 526,
+    "end_page": 548
+  },
+  {
+    "chapter": 70,
+    "title": "Infections in Patients with Cancer",
+    "start_page": 548,
+    "end_page": 557
+  },
+  {
+    "chapter": 71,
+    "title": "Oncologic Emergencies",
+    "start_page": 557,
+    "end_page": 568
+  },
+  {
+    "chapter": 72,
+    "title": "Cancer of the Skin",
+    "start_page": 568,
+    "end_page": 578
+  },
+  {
+    "chapter": 73,
+    "title": "Head and Neck Cancer",
+    "start_page": 578,
+    "end_page": 583
+  },
+  {
+    "chapter": 74,
+    "title": "Neoplasms of the Lung",
+    "start_page": 583,
+    "end_page": 601
+  },
+  {
+    "chapter": 75,
+    "title": "Breast Cancer",
+    "start_page": 601,
+    "end_page": 612
+  },
+  {
+    "chapter": 76,
+    "title": "Upper Gastrointestinal Tract Cancers",
+    "start_page": 612,
+    "end_page": 618
+  },
+  {
+    "chapter": 77,
+    "title": "Lower Gastrointestinal Cancers",
+    "start_page": 618,
+    "end_page": 624
+  },
+  {
+    "chapter": 78,
+    "title": "Tumors of the Liver and Biliary Tree",
+    "start_page": 624,
+    "end_page": 636
+  }
+]

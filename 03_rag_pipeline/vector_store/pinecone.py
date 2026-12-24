@@ -16,8 +16,14 @@ class PineconeVectorStore:
                 for record in records
             ])
 
-    def query(self, vector: list[float], top_k: int) -> list[VectorMatch]:
-        result = self.index.query(vector=vector, top_k=top_k, include_metadata=True)
+    def query(
+        self, vector: list[float], top_k: int, page_ranges: list[tuple[int, int]] | None = None
+    ) -> list[VectorMatch]:
+        options = {}
+        if page_ranges:
+            filters = [{"page": {"$gte": start, "$lte": end}} for start, end in page_ranges]
+            options["filter"] = filters[0] if len(filters) == 1 else {"$or": filters}
+        result = self.index.query(vector=vector, top_k=top_k, include_metadata=True, **options)
         return [
             VectorMatch(id=match.id, score=match.score, metadata=dict(match.metadata or {}))
             for match in result.matches

@@ -5,6 +5,7 @@ MCP Server exposing Clinical Decision Support tools grounded in Harrison's Princ
 via Pinecone Vector DB.
 """
 
+import os
 import sys
 from collections.abc import Mapping
 from math import isfinite
@@ -15,9 +16,11 @@ from mcp.server.mcpserver import MCPServer
 if __package__:
     from .ai_providers import get_embedding_provider, get_generation_provider
     from .vector_store import get_vector_store
+    from .navigation.chapter_router import search_with_navigation
 else:
     from ai_providers import get_embedding_provider, get_generation_provider
     from vector_store import get_vector_store
+    from navigation.chapter_router import search_with_navigation
 
 load_dotenv()
 
@@ -48,7 +51,10 @@ def _query_harrison_knowledge(query: str) -> str:
             raise ValueError("Embedding provider returned an invalid query vector.")
 
         store = get_vector_store()
-        matches = store.query(vector=query_vector, top_k=3)
+        if os.getenv("HARRISON_CHAPTER_ROUTING", "").lower() == "true":
+            matches = search_with_navigation(store, query, query_vector, top_k=3)
+        else:
+            matches = store.query(vector=query_vector, top_k=3)
 
         output_passages = []
         for match in matches:

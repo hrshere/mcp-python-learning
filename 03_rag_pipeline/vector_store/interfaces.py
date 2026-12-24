@@ -23,7 +23,9 @@ class VectorStore(Protocol):
         """Insert or replace records by ID."""
         ...
 
-    def query(self, vector: list[float], top_k: int) -> list[VectorMatch]:
+    def query(
+        self, vector: list[float], top_k: int, page_ranges: list[tuple[int, int]] | None = None
+    ) -> list[VectorMatch]:
         """Return the closest matches with their metadata and scores."""
         ...
 
