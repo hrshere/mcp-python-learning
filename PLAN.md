@@ -2,6 +2,18 @@
 
 ## Current status
 
+### Scope and reference decisions
+
+- Agreed scope is doctor-facing diagnostic support that suggests follow-up questions and flags important possibilities for the doctor to assess.
+- Harrison's is the current private development reference. No rights for product use have been established. Licensing and permitted uses remain open. Private experimentation alone does not establish permission. Confirm the relevant permissions before further use or external processing of protected material, and before any product rollout.
+- Clinician review of representative questions and passages remains pending.
+
+### Proposed clinician onboarding
+
+Start with a short, offline review session using fictional cases and approved reference excerpts. The developer runs the prototype locally and shares only the case worksheet or screen. The clinician first identifies important follow-up questions and concerning possibilities, then reviews the assistant's suggestions for relevance, omissions, unsupported claims and appropriate escalation. Record feedback without patient identifiers.
+
+This is an early review, not clinical validation. Clearly label simulated outputs. Evaluating actual model behavior requires approved inputs and a separately authorized model run. A production interface and remote access to the development environment are unnecessary for this first review.
+
 | Area | Status |
 |---|---|
 | Chunking | Unit tested |
