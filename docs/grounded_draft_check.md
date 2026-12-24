@@ -43,6 +43,21 @@ source passages and have a clinician review clinical usefulness separately.
   answerable questions in the top three, and all eight unsupported questions
   returned matches. The experimental 0.7 cutoff is not validated.
 
+## Case 1 review notes
+
+Local comparison of the retrieved chunks with the labeled chunk found:
+
+| Chunk | Interpretation |
+| --- | --- |
+| Page 48, chunk 2 | Discusses recognizing findings and repeating examinations as circumstances change. It does not explain immediate recording. |
+| Page 47, chunk 12 | Discusses what physical signs can establish and conducting a methodical examination. |
+| Page 47, chunk 11 | Introduces physical examination and its relationship to the patient history. |
+| Page 48, chunk 1 | Directly explains that delayed recording can distort recollection. This was the labeled passage. |
+
+The top match is related to physical examination but misses the specific reason
+asked about. The labeled passage should remain a candidate for this question.
+Review ranking or chunking before deciding on a fix. No second live case has run.
+
 ## Reproduce
 
 Run the local tests from the project root.
