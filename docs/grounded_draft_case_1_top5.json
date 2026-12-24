@@ -1,0 +1,39 @@
+{
+  "timestamp_utc": "2026-12-24T18:56:49.388764+00:00",
+  "question": "Why record physical examination findings immediately?",
+  "top_k": 5,
+  "labeled_id": "page_48_chunk_1",
+  "generation_calls": 0,
+  "matches": [
+    {
+      "rank": 1,
+      "id": "page_48_chunk_2",
+      "score": 0.708225906,
+      "page": 48
+    },
+    {
+      "rank": 2,
+      "id": "page_47_chunk_12",
+      "score": 0.697676718,
+      "page": 47
+    },
+    {
+      "rank": 3,
+      "id": "page_47_chunk_11",
+      "score": 0.680293858,
+      "page": 47
+    },
+    {
+      "rank": 4,
+      "id": "page_48_chunk_3",
+      "score": 0.679403782,
+      "page": 48
+    },
+    {
+      "rank": 5,
+      "id": "page_48_chunk_1",
+      "score": 0.669630826,
+      "page": 48
+    }
+  ]
+}

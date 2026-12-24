@@ -58,6 +58,13 @@ The top match is related to physical examination but misses the specific reason
 asked about. The labeled passage should remain a candidate for this question.
 Review ranking or chunking before deciding on a fix. No second live case has run.
 
+A follow-up live search requested five results for the same question. The
+labeled passage (page 48, chunk 1) ranked **fifth**, with score 0.6696. The
+fourth result was page 48, chunk 3, with score 0.6794. No generation call was
+made. See [the top-five ranking](grounded_draft_case_1_top5.json). Increasing
+top-k can recover this example, but does not establish that five is best across
+the evaluation set.
+
 ## Reproduce
 
 Run the local tests from the project root.
