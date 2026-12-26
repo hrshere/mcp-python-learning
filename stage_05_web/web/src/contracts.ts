@@ -1,0 +1,96 @@
+export type Locale = "en" | "hi";
+export type Theme = "system" | "light" | "dark";
+export type StarterId = "explore_topic" | "review_document" | "draft_followups";
+
+export interface FeatureFlags {
+  new_chat: boolean;
+  starting_points: boolean;
+  attachments: boolean;
+  dictation: boolean;
+  live_voice: boolean;
+  patient_linking: boolean;
+  source_viewer: boolean;
+  theme_switcher: boolean;
+  language_switcher: boolean;
+}
+
+export interface UILabels {
+  app_name: string;
+  workspace: string;
+  personal_workspace: string;
+  new_chat: string;
+  recent_chats: string;
+  patients: string;
+  general_chat: string;
+  patient_linked: string;
+  heading: string;
+  subtitle: string;
+  input_placeholder: string;
+  attach: string;
+  dictate: string;
+  live_voice: string;
+  send: string;
+  starting_points: string;
+  appearance: string;
+  language: string;
+  light: string;
+  dark: string;
+  system: string;
+  no_recent_chats: string;
+  no_patients: string;
+  draft_for_review: string;
+  view_source: string;
+  unavailable: string;
+  loading: string;
+  close: string;
+  menu: string;
+  cancel: string;
+  jump_to_latest: string;
+  assistant: string;
+  doctor: string;
+  demo_notice: string;
+}
+
+export interface StartingPoint {
+  id: StarterId;
+  label: string;
+  prompt: string;
+  action: "prefill" | "select_file";
+}
+
+export interface UIConfig {
+  version: string;
+  locale: Locale;
+  default_locale: Locale;
+  locales: { code: Locale; label: string }[];
+  themes: Theme[];
+  default_theme: Theme;
+  features: FeatureFlags;
+  labels: UILabels;
+  starting_points: StartingPoint[];
+}
+
+export interface ChatSummary {
+  id: string;
+  title: string;
+  context: "general";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: "doctor" | "assistant";
+  text: string;
+  created_at: string;
+  is_mock: boolean;
+  suggested_questions?: string[];
+}
+
+export interface ChatDetail extends ChatSummary {
+  messages: ChatMessage[];
+}
+
+export interface ErrorResponse {
+  error: { code: string; message: string; details: { field: string; message: string }[] };
+}
