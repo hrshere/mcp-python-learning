@@ -44,6 +44,21 @@ The schema is stable for a compatible API version. Values such as chat titles,
 messages and AI drafts can vary within that schema. Validate AI-generated
 structured output before returning it and handle invalid output explicitly.
 
+### Keep client contracts independent of storage
+
+Pydantic request and response models define the public API. Keep them separate
+from SQLAlchemy models and database tables. Map repository results to response
+models in the service layer so either an in-memory repository or PostgreSQL can
+serve the same contract. Do not expose database row shapes or internal fields.
+
+Define stable public IDs, field names, types, required and nullable fields,
+timestamp formats, enums and error responses before handing mocks to clients.
+Use representative fixtures validated against those same response models.
+Run contract tests against both repository implementations and compare OpenAPI
+changes in CI. Database migrations and internal refactors must preserve the
+published contract. Review even additive changes for client compatibility.
+Introduce a new API version or a coordinated migration for breaking changes.
+
 ## Configuration and fallback
 
 Expose a versioned public UI configuration endpoint, such as

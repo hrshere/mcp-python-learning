@@ -50,6 +50,11 @@ audit behavior. Validate request and response data. Keep AI calls behind a
 service boundary. Do not expose provider secrets or rely on UI flags for access
 control. Supply schema and endpoint tests.
 
+Keep public Pydantic contracts separate from persistence models. Map storage
+results to the published response models and verify mock and database-backed
+repositories against the same contract tests. Review OpenAPI compatibility
+before changing client-visible fields, types, defaults or errors.
+
 ## Web client
 
 Own React screens, responsive layouts, accessibility and client-side states.
