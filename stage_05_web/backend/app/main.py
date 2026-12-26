@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .config import load_catalog, translation_for, ui_config
+from .config import load_catalog, resolve_locale, translation_for, ui_config
 from .models import (
     ChatDetail,
     ChatList,
@@ -19,11 +19,15 @@ from .models import (
     ErrorResponse,
     HealthResponse,
     SendMessageRequest,
+    SourceDocument,
+    SourceReference,
     UIConfig,
 )
 from .repository import InMemoryChats
+from .sources import get_source, load_sources
 
 catalog = load_catalog()
+source_catalog = load_sources()
 chats = InMemoryChats()
 errors = {404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}}
 app = FastAPI(
@@ -82,10 +86,34 @@ def list_chats() -> ChatList:
     return ChatList(items=chats.list())
 
 
+def preview_sources(locale: str | None) -> list[SourceReference]:
+    if not catalog.features.source_viewer:
+        return []
+    document = get_source(source_catalog, resolve_locale(catalog, locale), "workspace-guide")
+    if document is None:
+        return []
+    return [
+        SourceReference(source_id=document.id, page_number=document.pages[0].page_number, label=document.title)
+    ]
+
+
+@app.get("/api/v1/sources/{source_id}", response_model=SourceDocument)
+def get_source_document(source_id: str, locale: str | None = None) -> SourceDocument:
+    if not catalog.features.source_viewer:
+        raise HTTPException(status_code=404)
+    document = get_source(source_catalog, resolve_locale(catalog, locale), source_id)
+    if document is None:
+        raise HTTPException(status_code=404)
+    return document
+
+
 @app.post("/api/v1/chats", response_model=ChatDetail, status_code=201)
 def create_chat(request: CreateChatRequest) -> ChatDetail:
     translation = translation_for(catalog, request.locale)
-    return chats.create(request.first_message, translation.mock_reply, translation.suggested_questions)
+    return chats.create(
+        request.first_message, translation.mock_reply, translation.suggested_questions,
+        preview_sources(request.locale),
+    )
 
 
 @app.get("/api/v1/chats/{chat_id}", response_model=ChatDetail)
@@ -99,7 +127,10 @@ def get_chat(chat_id: UUID) -> ChatDetail:
 @app.post("/api/v1/chats/{chat_id}/messages", response_model=ChatDetail)
 def send_message(chat_id: UUID, request: SendMessageRequest) -> ChatDetail:
     translation = translation_for(catalog, request.locale)
-    chat = chats.append(chat_id, request.text, translation.mock_reply, translation.suggested_questions)
+    chat = chats.append(
+        chat_id, request.text, translation.mock_reply, translation.suggested_questions,
+        preview_sources(request.locale),
+    )
     if chat is None:
         raise HTTPException(status_code=404)
     return chat

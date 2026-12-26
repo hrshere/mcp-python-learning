@@ -7,8 +7,9 @@ from uuid import uuid4
 from pydantic import ValidationError
 
 from stage_05_web.backend.app.config import load_catalog, translation_for, ui_config
-from stage_05_web.backend.app.models import ChatMessage, CreateChatRequest
+from stage_05_web.backend.app.models import ChatMessage, CreateChatRequest, SourceReference
 from stage_05_web.backend.app.repository import InMemoryChats
+from stage_05_web.backend.app.sources import get_source, load_sources
 
 
 class WorkspaceTests(unittest.TestCase):
@@ -60,6 +61,28 @@ class WorkspaceTests(unittest.TestCase):
             ChatMessage(**payload, suggested_questions=["one", "two", "three", "four"])
         with self.assertRaises(ValidationError):
             CreateChatRequest(first_message="  ")
+
+    def test_localized_sources_and_missing_ids(self) -> None:
+        sources = load_sources()
+        english = get_source(sources, "en", "workspace-guide")
+        hindi = get_source(sources, "hi", "workspace-guide")
+        self.assertIsNotNone(english)
+        self.assertIsNotNone(hindi)
+        self.assertEqual([page.page_number for page in english.pages], [1, 2])
+        self.assertNotEqual(english.title, hindi.title)
+        self.assertIsNone(get_source(sources, "en", "missing"))
+        with self.assertRaises(ValidationError):
+            SourceReference(source_id="workspace-guide", page_number=0, label="Guide")
+
+    def test_sources_are_attached_only_to_assistant_messages(self) -> None:
+        translation = translation_for(self.catalog, "en")
+        reference = SourceReference(source_id="workspace-guide", page_number=1, label="Guide")
+        chat = self.repo.create("Example", translation.mock_reply, [], [reference])
+        self.assertEqual(chat.messages[0].sources, [])
+        self.assertEqual(chat.messages[1].sources, [reference])
+        updated = self.repo.append(chat.id, "Follow-up", translation.mock_reply, [], [reference])
+        self.assertEqual(updated.messages[2].sources, [])
+        self.assertEqual(updated.messages[3].sources, [reference])
 
 
 if __name__ == "__main__":

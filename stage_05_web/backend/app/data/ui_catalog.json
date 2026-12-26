@@ -14,7 +14,7 @@
     "dictation": false,
     "live_voice": false,
     "patient_linking": false,
-    "source_viewer": false,
+    "source_viewer": true,
     "theme_switcher": true,
     "language_switcher": true
   },
@@ -58,7 +58,14 @@
         "retry": "Retry",
         "network_error": "The workspace could not be reached. Please try again.",
         "settings": "Settings",
-        "mock_notice": "Preview reply · Live AI is not connected"
+        "mock_notice": "Preview reply · Live AI is not connected",
+        "source_title": "Source",
+        "source_page": "Page",
+        "source_missing": "This source could not be found.",
+        "source_error": "The source could not be loaded. Please try again.",
+        "source_loading": "Loading source",
+        "source_close": "Return to chat",
+        "source_resize": "Resize source panel"
       },
       "mock_reply": "This is a mock reply for workspace preview. Live AI is not connected.",
       "suggested_questions": [
@@ -111,7 +118,14 @@
         "retry": "फिर कोशिश करें",
         "network_error": "वर्कस्पेस से संपर्क नहीं हो सका। फिर कोशिश करें।",
         "settings": "सेटिंग्स",
-        "mock_notice": "नमूना जवाब · लाइव AI जुड़ा नहीं है"
+        "mock_notice": "नमूना जवाब · लाइव AI जुड़ा नहीं है",
+        "source_title": "स्रोत",
+        "source_page": "पृष्ठ",
+        "source_missing": "यह स्रोत नहीं मिला।",
+        "source_error": "स्रोत लोड नहीं हो सका। फिर कोशिश करें।",
+        "source_loading": "स्रोत लोड हो रहा है",
+        "source_close": "चैट पर लौटें",
+        "source_resize": "स्रोत पैनल का आकार बदलें"
       },
       "mock_reply": "यह वर्कस्पेस के पूर्वावलोकन के लिए नमूना जवाब है। लाइव AI जुड़ा नहीं है।",
       "suggested_questions": [

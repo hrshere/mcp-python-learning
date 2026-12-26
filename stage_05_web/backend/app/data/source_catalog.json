@@ -1,0 +1,34 @@
+{
+  "en": {
+    "workspace-guide": {
+      "id": "workspace-guide",
+      "title": "Fictional Workspace Guide",
+      "pages": [
+        {
+          "page_number": 1,
+          "text": "This fictional guide demonstrates the workspace source viewer. A doctor can open a reference beside a conversation, review its contents, and return to the same chat. The assistant's draft remains subject to the doctor's review."
+        },
+        {
+          "page_number": 2,
+          "text": "This second fictional page demonstrates page navigation. Readers can resize the source pane on a wide display or open it full screen on a narrow display."
+        }
+      ]
+    }
+  },
+  "hi": {
+    "workspace-guide": {
+      "id": "workspace-guide",
+      "title": "काल्पनिक वर्कस्पेस मार्गदर्शिका",
+      "pages": [
+        {
+          "page_number": 1,
+          "text": "यह काल्पनिक मार्गदर्शिका वर्कस्पेस के स्रोत दर्शक का उदाहरण देती है। डॉक्टर बातचीत के साथ संदर्भ खोलकर उसकी सामग्री देख सकते हैं और उसी चैट पर लौट सकते हैं। सहायक के मसौदे की समीक्षा डॉक्टर करते हैं।"
+        },
+        {
+          "page_number": 2,
+          "text": "यह दूसरा काल्पनिक पृष्ठ पृष्ठों के बीच जाने का उदाहरण देता है। बड़ी स्क्रीन पर पाठक स्रोत का भाग खिसकाकर उसका आकार बदल सकते हैं और छोटी स्क्रीन पर उसे पूरी स्क्रीन में खोल सकते हैं।"
+        }
+      ]
+    }
+  }
+}

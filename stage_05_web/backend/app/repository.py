@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from threading import Lock
 from uuid import UUID, uuid4
 
-from .models import ChatDetail, ChatMessage, ChatSummary
+from .models import ChatDetail, ChatMessage, ChatSummary, SourceReference
 
 
 class InMemoryChats:
@@ -12,7 +12,9 @@ class InMemoryChats:
         self._chats: dict[UUID, ChatDetail] = {}
         self._lock = Lock()
 
-    def create(self, text: str, reply: str, suggestions: list[str]) -> ChatDetail:
+    def create(
+        self, text: str, reply: str, suggestions: list[str], sources: list[SourceReference] | None = None
+    ) -> ChatDetail:
         now = datetime.now(timezone.utc)
         title = text if len(text) <= 60 else text[:57].rstrip() + "..."
         chat = ChatDetail(
@@ -21,7 +23,7 @@ class InMemoryChats:
             context="general",
             created_at=now,
             updated_at=now,
-            messages=self._messages(text, now, reply, suggestions),
+            messages=self._messages(text, now, reply, suggestions, sources or []),
         )
         with self._lock:
             self._chats[chat.id] = chat
@@ -38,7 +40,8 @@ class InMemoryChats:
             return chat.model_copy(deep=True) if chat else None
 
     def append(
-        self, chat_id: UUID, text: str, reply: str, suggestions: list[str]
+        self, chat_id: UUID, text: str, reply: str, suggestions: list[str],
+        sources: list[SourceReference] | None = None,
     ) -> ChatDetail | None:
         with self._lock:
             chat = self._chats.get(chat_id)
@@ -47,7 +50,7 @@ class InMemoryChats:
             now = datetime.now(timezone.utc)
             updated = chat.model_copy(
                 update={
-                    "messages": [*chat.messages, *self._messages(text, now, reply, suggestions)],
+                    "messages": [*chat.messages, *self._messages(text, now, reply, suggestions, sources or [])],
                     "updated_at": now,
                 }
             )
@@ -56,7 +59,7 @@ class InMemoryChats:
 
     @staticmethod
     def _messages(
-        text: str, now: datetime, reply: str, suggestions: list[str]
+        text: str, now: datetime, reply: str, suggestions: list[str], sources: list[SourceReference]
     ) -> list[ChatMessage]:
         return [
             ChatMessage(id=uuid4(), role="doctor", text=text, created_at=now, is_mock=False),
@@ -67,5 +70,6 @@ class InMemoryChats:
                 created_at=now,
                 is_mock=True,
                 suggested_questions=suggestions,
+                sources=sources,
             ),
         ]

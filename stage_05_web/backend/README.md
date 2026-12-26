@@ -3,7 +3,8 @@
 This local preview serves the first workspace screens using fictional data.
 Chats live in process memory and disappear on restart. The assistant response
 and suggested questions are fixed examples. Live AI, patient linking, file
-uploads and voice services are not connected.
+uploads and voice services are not connected. The source viewer serves
+fictional, locally stored pages.
 
 ## Run locally
 
@@ -32,14 +33,20 @@ when using another local web address.
 | POST | `/api/v1/chats` | Chat detail, from `first_message` and optional `locale` |
 | GET | `/api/v1/chats/{chat_id}` | Chat detail |
 | POST | `/api/v1/chats/{chat_id}/messages` | Updated detail, from `text` and optional `locale` |
+| GET | `/api/v1/sources/{source_id}?locale=hi` | Source ID, title and numbered text pages |
 
 Each message has an ID, role, text, timestamp, mock flag and
 `suggested_questions` list. Assistant suggestions contain up to three strings.
 The doctor can send a suggestion through the messages endpoint. An unknown or
 omitted locale falls back to English.
 
+Messages also include a `sources` list. Assistant references contain
+`source_id`, `page_number` and `label`. Doctor messages have an empty list.
+The fictional `workspace-guide` contains two pages. Pass the active locale
+when opening a source to display its translated text.
+
 Errors use an `error` object with `code`, `message` and `details`. Validation
-errors return HTTP 422 and missing chats return HTTP 404.
+errors return HTTP 422 and missing chats or sources return HTTP 404.
 
 The UI catalog at `app/data/ui_catalog.json` contains labels, feature flags,
 themes, locales and starting points. Restart the API after editing it. Feature

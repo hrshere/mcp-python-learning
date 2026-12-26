@@ -76,6 +76,13 @@ class UILabels(Contract):
     network_error: str
     settings: str
     mock_notice: str
+    source_title: str
+    source_page: str
+    source_missing: str
+    source_error: str
+    source_loading: str
+    source_close: str
+    source_resize: str
 
 
 class StartingPoint(Contract):
@@ -107,6 +114,23 @@ class SendMessageRequest(Contract):
     locale: str | None = None
 
 
+class SourceReference(Contract):
+    source_id: str
+    page_number: int = Field(ge=1)
+    label: str
+
+
+class SourcePage(Contract):
+    page_number: int = Field(ge=1)
+    text: str
+
+
+class SourceDocument(Contract):
+    id: str
+    title: str
+    pages: list[SourcePage]
+
+
 class ChatMessage(Contract):
     id: UUID
     role: Literal["doctor", "assistant"]
@@ -114,6 +138,7 @@ class ChatMessage(Contract):
     created_at: datetime
     is_mock: bool
     suggested_questions: list[str] = Field(default_factory=list, max_length=3)
+    sources: list[SourceReference] = Field(default_factory=list)
 
 
 class ChatSummary(Contract):
