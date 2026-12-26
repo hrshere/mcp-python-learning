@@ -65,7 +65,18 @@
         "source_error": "The source could not be loaded. Please try again.",
         "source_loading": "Loading source",
         "source_close": "Return to chat",
-        "source_resize": "Resize source panel"
+        "source_resize": "Resize source panel",
+        "demo_sign_in": "Sign in to demo",
+        "demo_sign_out": "Sign out",
+        "choose_doctor": "Choose a demo doctor",
+        "demo_identity_notice": "This local demo selector does not provide production authentication. Use fictional data only.",
+        "workspace_label": "Workspace",
+        "sign_in_error": "Could not sign in. Please try again.",
+        "session_expired": "Your session has ended. Sign in again to continue.",
+        "sign_out_error": "The server could not confirm sign out. Your local session has been cleared.",
+        "signout_confirm_title": "Sign out of this workspace?",
+        "signout_confirm_message": "Your local session will be cleared. Sign in again to return to your workspace.",
+        "signout_confirm_action": "Sign out"
       },
       "mock_reply": "This is a mock reply for workspace preview. Live AI is not connected.",
       "suggested_questions": [
@@ -125,7 +136,18 @@
         "source_error": "स्रोत लोड नहीं हो सका। फिर कोशिश करें।",
         "source_loading": "स्रोत लोड हो रहा है",
         "source_close": "चैट पर लौटें",
-        "source_resize": "स्रोत पैनल का आकार बदलें"
+        "source_resize": "स्रोत पैनल का आकार बदलें",
+        "demo_sign_in": "डेमो में साइन इन करें",
+        "demo_sign_out": "साइन आउट करें",
+        "choose_doctor": "डेमो डॉक्टर चुनें",
+        "demo_identity_notice": "यह स्थानीय डेमो चयन वास्तविक प्रमाणीकरण की सुविधा नहीं देता। केवल काल्पनिक डेटा का उपयोग करें।",
+        "workspace_label": "वर्कस्पेस",
+        "sign_in_error": "साइन इन नहीं हो सका। फिर कोशिश करें।",
+        "session_expired": "आपका सत्र समाप्त हो गया है। जारी रखने के लिए फिर साइन इन करें।",
+        "sign_out_error": "सर्वर साइन आउट की पुष्टि नहीं कर सका। आपका स्थानीय सत्र साफ़ कर दिया गया है।",
+        "signout_confirm_title": "इस वर्कस्पेस से साइन आउट करें?",
+        "signout_confirm_message": "आपका स्थानीय सत्र साफ़ कर दिया जाएगा। वर्कस्पेस में लौटने के लिए फिर साइन इन करें।",
+        "signout_confirm_action": "साइन आउट करें"
       },
       "mock_reply": "यह वर्कस्पेस के पूर्वावलोकन के लिए नमूना जवाब है। लाइव AI जुड़ा नहीं है।",
       "suggested_questions": [

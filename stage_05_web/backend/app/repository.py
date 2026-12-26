@@ -9,11 +9,12 @@ from .models import ChatDetail, ChatMessage, ChatSummary, SourceReference
 
 class InMemoryChats:
     def __init__(self) -> None:
-        self._chats: dict[UUID, ChatDetail] = {}
+        self._chats: dict[str, dict[UUID, ChatDetail]] = {}
         self._lock = Lock()
 
     def create(
-        self, text: str, reply: str, suggestions: list[str], sources: list[SourceReference] | None = None
+        self, workspace_id: str, text: str, reply: str, suggestions: list[str],
+        sources: list[SourceReference] | None = None,
     ) -> ChatDetail:
         now = datetime.now(timezone.utc)
         title = text if len(text) <= 60 else text[:57].rstrip() + "..."
@@ -26,25 +27,26 @@ class InMemoryChats:
             messages=self._messages(text, now, reply, suggestions, sources or []),
         )
         with self._lock:
-            self._chats[chat.id] = chat
+            self._chats.setdefault(workspace_id, {})[chat.id] = chat
         return chat.model_copy(deep=True)
 
-    def list(self) -> list[ChatSummary]:
+    def list(self, workspace_id: str) -> list[ChatSummary]:
         with self._lock:
-            chats = sorted(self._chats.values(), key=lambda chat: chat.updated_at, reverse=True)
+            chats = sorted(self._chats.get(workspace_id, {}).values(), key=lambda chat: chat.updated_at, reverse=True)
             return [ChatSummary.model_validate(chat.model_dump(exclude={"messages"})) for chat in chats]
 
-    def get(self, chat_id: UUID) -> ChatDetail | None:
+    def get(self, workspace_id: str, chat_id: UUID) -> ChatDetail | None:
         with self._lock:
-            chat = self._chats.get(chat_id)
+            chat = self._chats.get(workspace_id, {}).get(chat_id)
             return chat.model_copy(deep=True) if chat else None
 
     def append(
-        self, chat_id: UUID, text: str, reply: str, suggestions: list[str],
+        self, workspace_id: str, chat_id: UUID, text: str, reply: str, suggestions: list[str],
         sources: list[SourceReference] | None = None,
     ) -> ChatDetail | None:
         with self._lock:
-            chat = self._chats.get(chat_id)
+            workspace_chats = self._chats.get(workspace_id, {})
+            chat = workspace_chats.get(chat_id)
             if chat is None:
                 return None
             now = datetime.now(timezone.utc)
@@ -54,7 +56,7 @@ class InMemoryChats:
                     "updated_at": now,
                 }
             )
-            self._chats[chat_id] = updated
+            workspace_chats[chat_id] = updated
             return updated.model_copy(deep=True)
 
     @staticmethod

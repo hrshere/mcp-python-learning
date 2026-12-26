@@ -83,6 +83,17 @@ class UILabels(Contract):
     source_loading: str
     source_close: str
     source_resize: str
+    demo_sign_in: str
+    demo_sign_out: str
+    choose_doctor: str
+    demo_identity_notice: str
+    workspace_label: str
+    sign_in_error: str
+    session_expired: str
+    sign_out_error: str
+    signout_confirm_title: str
+    signout_confirm_message: str
+    signout_confirm_action: str
 
 
 class StartingPoint(Contract):
@@ -112,6 +123,34 @@ class CreateChatRequest(Contract):
 class SendMessageRequest(Contract):
     text: MessageText
     locale: str | None = None
+
+
+class Doctor(Contract):
+    id: str
+    display_name: str
+
+
+class Workspace(Contract):
+    id: str
+    name: str
+
+
+class DoctorList(Contract):
+    items: list[Doctor]
+
+
+class DemoSessionRequest(Contract):
+    doctor_id: str = Field(min_length=1, max_length=100)
+
+
+class SessionContext(Contract):
+    doctor: Doctor
+    workspace: Workspace
+
+
+class DemoSessionResponse(SessionContext):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
 
 
 class SourceReference(Contract):

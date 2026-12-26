@@ -29,11 +29,21 @@ when using another local web address.
 | --- | --- | --- |
 | GET | `/api/v1/health` | `{ "status": "ok" }` |
 | GET | `/api/v1/ui-config?locale=hi` | Versioned UI configuration and localized labels |
+| GET | `/api/v1/demo/doctors` | Available fictional doctors |
+| POST | `/api/v1/auth/demo-session` | Bearer token, doctor and workspace from `doctor_id` |
+| GET | `/api/v1/session` | Current doctor and workspace |
+| DELETE | `/api/v1/session` | Revokes the current token and returns 204 |
 | GET | `/api/v1/chats` | Chat summaries in `items` |
 | POST | `/api/v1/chats` | Chat detail, from `first_message` and optional `locale` |
 | GET | `/api/v1/chats/{chat_id}` | Chat detail |
 | POST | `/api/v1/chats/{chat_id}/messages` | Updated detail, from `text` and optional `locale` |
 | GET | `/api/v1/sources/{source_id}?locale=hi` | Source ID, title and numbered text pages |
+
+Chat routes require an `Authorization: Bearer <token>` header. Workspace
+ownership comes from the server session. Invalid, expired and revoked sessions
+return 401. A chat in another workspace returns 404. Tokens expire after eight
+hours and are lost on server restart. The demo selector provides no production
+identity verification.
 
 Each message has an ID, role, text, timestamp, mock flag and
 `suggested_questions` list. Assistant suggestions contain up to three strings.
@@ -58,5 +68,5 @@ flags describe preview availability and provide no authorization.
 python -m unittest discover -s stage_05_web/backend/tests
 ```
 
-This preview has no authentication or durable storage. Keep it on the local
-machine and use fictional content only.
+This preview has no production authentication or durable storage. Keep it on
+the local machine and use fictional content only.

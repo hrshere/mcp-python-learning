@@ -1,24 +1,31 @@
 """Local demonstration API for the clinical workspace."""
 
 import os
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import load_catalog, resolve_locale, translation_for, ui_config
+from .identity import ActiveSession, DemoSessions
 from .models import (
     ChatDetail,
     ChatList,
     CreateChatRequest,
+    DemoSessionRequest,
+    DemoSessionResponse,
+    DoctorList,
     ErrorBody,
     ErrorDetail,
     ErrorResponse,
     HealthResponse,
     SendMessageRequest,
+    SessionContext,
     SourceDocument,
     SourceReference,
     UIConfig,
@@ -29,7 +36,12 @@ from .sources import get_source, load_sources
 catalog = load_catalog()
 source_catalog = load_sources()
 chats = InMemoryChats()
-errors = {404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}}
+sessions = DemoSessions()
+bearer = HTTPBearer(auto_error=False, scheme_name="DemoBearer")
+errors = {
+    401: {"model": ErrorResponse}, 404: {"model": ErrorResponse},
+    422: {"model": ErrorResponse}, 500: {"model": ErrorResponse},
+}
 app = FastAPI(
     title="Clinical Workspace API",
     version="1.0",
@@ -40,8 +52,8 @@ origins = os.getenv("STAGE05_CORS_ORIGINS", "http://localhost:5173,http://127.0.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in origins.split(",") if origin.strip()],
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -61,6 +73,10 @@ async def validation_error(_: Request, exc: RequestValidationError) -> JSONRespo
 
 @app.exception_handler(StarletteHTTPException)
 async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+    if exc.status_code == 401:
+        response = error_response(401, "unauthorized", "A valid demo session is required.")
+        response.headers["WWW-Authenticate"] = "Bearer"
+        return response
     code = "not_found" if exc.status_code == 404 else "http_error"
     message = "Resource not found." if exc.status_code == 404 else "Request could not be completed."
     return error_response(exc.status_code, code, message)
@@ -81,9 +97,47 @@ def get_ui_config(locale: str | None = None) -> UIConfig:
     return ui_config(catalog, locale)
 
 
+def require_session(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> ActiveSession:
+    session = sessions.resolve(credentials.credentials) if credentials else None
+    if session is None:
+        raise HTTPException(status_code=401)
+    return session
+
+
+Session = Annotated[ActiveSession, Depends(require_session)]
+
+
+@app.get("/api/v1/demo/doctors", response_model=DoctorList)
+def demo_doctors() -> DoctorList:
+    return DoctorList(items=sessions.doctors())
+
+
+@app.post("/api/v1/auth/demo-session", response_model=DemoSessionResponse)
+def create_demo_session(request: DemoSessionRequest) -> DemoSessionResponse:
+    session = sessions.create(request.doctor_id)
+    if session is None:
+        raise HTTPException(status_code=404)
+    return DemoSessionResponse(
+        access_token=session.token, doctor=session.context.doctor, workspace=session.context.workspace
+    )
+
+
+@app.get("/api/v1/session", response_model=SessionContext)
+def get_session(session: Session) -> SessionContext:
+    return session.context
+
+
+@app.delete("/api/v1/session", status_code=204, response_class=Response)
+def delete_session(session: Session) -> Response:
+    sessions.revoke(session.token)
+    return Response(status_code=204)
+
+
 @app.get("/api/v1/chats", response_model=ChatList)
-def list_chats() -> ChatList:
-    return ChatList(items=chats.list())
+def list_chats(session: Session) -> ChatList:
+    return ChatList(items=chats.list(session.context.workspace.id))
 
 
 def preview_sources(locale: str | None) -> list[SourceReference]:
@@ -108,27 +162,27 @@ def get_source_document(source_id: str, locale: str | None = None) -> SourceDocu
 
 
 @app.post("/api/v1/chats", response_model=ChatDetail, status_code=201)
-def create_chat(request: CreateChatRequest) -> ChatDetail:
+def create_chat(request: CreateChatRequest, session: Session) -> ChatDetail:
     translation = translation_for(catalog, request.locale)
     return chats.create(
-        request.first_message, translation.mock_reply, translation.suggested_questions,
+        session.context.workspace.id, request.first_message, translation.mock_reply, translation.suggested_questions,
         preview_sources(request.locale),
     )
 
 
 @app.get("/api/v1/chats/{chat_id}", response_model=ChatDetail)
-def get_chat(chat_id: UUID) -> ChatDetail:
-    chat = chats.get(chat_id)
+def get_chat(chat_id: UUID, session: Session) -> ChatDetail:
+    chat = chats.get(session.context.workspace.id, chat_id)
     if chat is None:
         raise HTTPException(status_code=404)
     return chat
 
 
 @app.post("/api/v1/chats/{chat_id}/messages", response_model=ChatDetail)
-def send_message(chat_id: UUID, request: SendMessageRequest) -> ChatDetail:
+def send_message(chat_id: UUID, request: SendMessageRequest, session: Session) -> ChatDetail:
     translation = translation_for(catalog, request.locale)
     chat = chats.append(
-        chat_id, request.text, translation.mock_reply, translation.suggested_questions,
+        session.context.workspace.id, chat_id, request.text, translation.mock_reply, translation.suggested_questions,
         preview_sources(request.locale),
     )
     if chat is None:
