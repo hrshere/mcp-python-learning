@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api } from "./api";
-import type { ChatDetail, ChatSummary, Locale, SourceReference, StartingPoint, Theme, UIConfig } from "./contracts";
+import { api, setSessionToken } from "./api";
+import type { ChatDetail, ChatSummary, DemoDoctor, Locale, Session, SourceReference, StartingPoint, Theme, UIConfig } from "./contracts";
 import { fallbackConfig } from "./fallback";
 import { Icon, type IconName } from "./Icon";
 import { SourceViewer } from "./SourceViewer";
@@ -28,6 +28,147 @@ export function App() {
   const [locale, setLocale] = useState<Locale>(() => validLocale(readPreference("clinical.locale")));
   const [theme, setTheme] = useState<Theme>(() => validTheme(readPreference("clinical.theme")));
   const dark = useSystemDark();
+  const [session, setSession] = useState<Session | null>(null);
+  const [config, setConfig] = useState<UIConfig>(() => fallbackConfig(locale));
+  const [sessionNotice, setSessionNotice] = useState<"expired" | "signout" | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    api.config(locale, controller.signal).then(setConfig).catch(() => {
+      if (!controller.signal.aborted) setConfig(fallbackConfig(locale));
+    });
+    return () => controller.abort();
+  }, [locale]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = resolveTheme(theme, dark);
+    document.documentElement.lang = locale;
+    savePreference("clinical.theme", theme);
+    savePreference("clinical.locale", locale);
+  }, [theme, dark, locale]);
+  useEffect(() => {
+    const expire = () => {
+      setSessionToken(null);
+      setSession(null);
+      setSessionNotice("expired");
+    };
+    window.addEventListener("clinical-session-expired", expire);
+    return () => window.removeEventListener("clinical-session-expired", expire);
+  }, []);
+  async function signOut() {
+    const revocation = api.signOut();
+    setSessionToken(null);
+    setSession(null);
+    setSessionNotice(null);
+    try { await revocation; } catch { setSessionNotice("signout"); }
+  }
+  if (!session) return <SignIn labels={config.labels} notice={sessionNotice}
+    {...{ locale, setLocale, theme, setTheme, config }} onSignIn={(next) => {
+    setSessionToken(next.access_token);
+    setSessionNotice(null);
+    setSession({ doctor: next.doctor, workspace: next.workspace });
+  }} />;
+  return <Workspace {...{ locale, setLocale, theme, setTheme, session, signOut }} />;
+}
+
+function SignOutDialog({ labels, cancel, confirm }: {
+  labels: UIConfig["labels"]; cancel: () => void; confirm: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    cancelButton.current?.focus();
+    return () => { element?.close(); };
+  }, []);
+  return <dialog ref={dialog} className="signout-dialog" aria-labelledby="signout-title"
+    aria-describedby="signout-message" onCancel={(event) => { event.preventDefault(); cancel(); }}>
+    <h2 id="signout-title">{labels.signout_confirm_title}</h2>
+    <p id="signout-message">{labels.signout_confirm_message}</p>
+    <div className="dialog-actions">
+      <button ref={cancelButton} type="button" onClick={cancel}>{labels.cancel}</button>
+      <button type="button" className="new-chat" onClick={confirm}>{labels.signout_confirm_action}</button>
+    </div>
+  </dialog>;
+}
+
+function SignIn({ labels, notice, locale, setLocale, theme, setTheme, config, onSignIn }: {
+  labels: UIConfig["labels"]; notice: "expired" | "signout" | null;
+  locale: Locale; setLocale: (value: Locale) => void;
+  theme: Theme; setTheme: (value: Theme) => void; config: UIConfig;
+  onSignIn: (session: import("./contracts").DemoSession) => void;
+}) {
+  const [doctors, setDoctors] = useState<DemoDoctor[]>([]);
+  const [selected, setSelected] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setFailed(false);
+    api.doctors(controller.signal).then((result) => {
+      if (!controller.signal.aborted) setDoctors(result.items);
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [retry]);
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!selected || submitting) return;
+    setSubmitting(true);
+    setFailed(false);
+    try { onSignIn(await api.signIn(selected)); }
+    catch { setFailed(true); }
+    finally { setSubmitting(false); }
+  }
+  return <main className="signin-page">
+    <form className="signin-card" onSubmit={submit}>
+      <div className="welcome-mark"><Icon name="brand" size={32} /></div>
+      <h1 ref={heading} tabIndex={-1}>{labels.demo_sign_in}</h1>
+      <p className="signin-notice">{labels.demo_identity_notice}</p>
+      {notice && <p role="alert">{notice === "expired" ? labels.session_expired : labels.sign_out_error}</p>}
+      {loading ? <p role="status">{labels.loading}</p> : <>
+        <label>{labels.choose_doctor}
+          <select value={selected} onChange={(event) => setSelected(event.target.value)} required>
+            <option value="">{labels.choose_doctor}</option>
+            {doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.display_name}</option>)}
+          </select>
+        </label>
+        {!doctors.length && !failed && <p role="status">{labels.no_patients}</p>}
+      </>}
+      {failed && <div role="alert"><p>{labels.sign_in_error}</p>
+        <button type="button" onClick={() => setRetry((n) => n + 1)}>{labels.retry}</button>
+      </div>}
+      <button className="new-chat" type="submit" disabled={!selected || loading || submitting}>
+        {submitting ? labels.loading : labels.demo_sign_in}
+      </button>
+      <div className="signin-settings">
+        {config.features.theme_switcher && <label>{labels.appearance}
+          <select value={theme} onChange={(event) => setTheme(validTheme(event.target.value))}>
+            {config.themes.map((value) => <option key={value} value={value}>{labels[value]}</option>)}
+          </select>
+        </label>}
+        {config.features.language_switcher && <label>{labels.language}
+          <select data-testid="language-select" value={locale} onChange={(event) => setLocale(validLocale(event.target.value))}>
+            {config.locales.map((value) => <option key={value.code} value={value.code}>{value.label}</option>)}
+          </select>
+        </label>}
+      </div>
+    </form>
+  </main>;
+}
+
+function Workspace({ locale, setLocale, theme, setTheme, session, signOut }: {
+  locale: Locale; setLocale: (value: Locale) => void;
+  theme: Theme; setTheme: (value: Theme) => void;
+  session: Session; signOut: () => Promise<void>;
+}) {
   const [config, setConfig] = useState<UIConfig>(() => fallbackConfig(locale));
   const [online, setOnline] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -40,6 +181,8 @@ export function App() {
   const [atBottom, setAtBottom] = useState(true);
   const [notice, setNotice] = useState(false);
   const [source, setSource] = useState<SourceReference | null>(null);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const signOutTrigger = useRef<HTMLButtonElement>(null);
   const splitRef = useRef<HTMLDivElement>(null);
   const sourceTrigger = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -68,12 +211,6 @@ export function App() {
     return () => controller.abort();
   }, [locale, retry]);
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = resolveTheme(theme, dark);
-    document.documentElement.lang = locale;
-    savePreference("clinical.theme", theme);
-    savePreference("clinical.locale", locale);
-  }, [theme, dark, locale]);
 
   useEffect(() => {
     if (followLatest.current && historyRef.current) {
@@ -201,8 +338,16 @@ export function App() {
         </div>
         <div className="account">
           <span className="avatar"><Icon name="brand" size={18} /></span>
-          <span>{labels.doctor}<small>{labels.personal_workspace}</small></span>
+          <span>{session.doctor.display_name}<small>{session.workspace.name}</small></span>
         </div>
+        <button ref={signOutTrigger} className="signout-button" onClick={() => setConfirmSignOut(true)}>{labels.demo_sign_out}</button>
+        {confirmSignOut && <SignOutDialog labels={labels} cancel={() => {
+          setConfirmSignOut(false);
+          requestAnimationFrame(() => signOutTrigger.current?.focus());
+        }} confirm={() => {
+          setConfirmSignOut(false);
+          void signOut();
+        }} />}
       </aside>
 
       <main className="workspace">

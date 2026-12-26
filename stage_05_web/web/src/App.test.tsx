@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./api";
@@ -11,6 +11,7 @@ vi.mock("./api", async (importOriginal) => ({
   ...await importOriginal<typeof import("./api")>(),
   api: {
     config: vi.fn(), chats: vi.fn(), chat: vi.fn(), create: vi.fn(), send: vi.fn(), source: vi.fn(),
+    doctors: vi.fn(), signIn: vi.fn(), signOut: vi.fn(), session: vi.fn(),
   },
 }));
 
@@ -35,7 +36,26 @@ const chat: ChatDetail = {
   ],
 };
 
+const demoSession = {
+  access_token: "fictional-token", token_type: "bearer" as const,
+  doctor: { id: "doctor-mira", display_name: "Dr. Mira" },
+  workspace: { id: "workspace-mira", name: "Mira workspace" },
+};
+
+async function renderWorkspace() {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.selectOptions(await screen.findByRole("combobox", { name: "Choose a demo doctor" }), "doctor-mira");
+  await user.click(screen.getByRole("button", { name: "Sign in to demo" }));
+  await screen.findByTestId("message-input");
+}
+
 beforeEach(() => {
+  // jsdom lacks native modal dialog methods.
+  if (!HTMLDialogElement.prototype.showModal) {
+    HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+    HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+  }
   const storage = new Map<string, string>();
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => storage.get(key) ?? null,
@@ -47,6 +67,9 @@ beforeEach(() => {
     matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn(),
   })));
   vi.mocked(api.config).mockImplementation(async (locale) => config(locale));
+  vi.mocked(api.doctors).mockResolvedValue({ items: [demoSession.doctor] });
+  vi.mocked(api.signIn).mockResolvedValue(demoSession);
+  vi.mocked(api.signOut).mockResolvedValue(undefined);
   vi.mocked(api.chats).mockResolvedValue({ items: [] });
   vi.mocked(api.create).mockResolvedValue(chat);
   vi.mocked(api.source).mockResolvedValue({
@@ -70,9 +93,30 @@ afterEach(() => {
 });
 
 describe("workspace interactions", () => {
+  it("clears the conversation when signing out", async () => {
+    const user = userEvent.setup();
+    await renderWorkspace();
+    await user.type(screen.getByTestId("message-input"), "A fictional question");
+    await user.click(screen.getByTestId("send-message"));
+    await screen.findByText("A mock reply");
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    const dialog = await screen.findByRole("dialog", { name: "Sign out of this workspace?" });
+    await user.click(within(dialog).getByRole("button", { name: "Sign out" }));
+    await screen.findByRole("combobox", { name: "Choose a demo doctor" });
+    expect(api.signOut).toHaveBeenCalled();
+    expect(screen.queryByText("A mock reply")).toBeNull();
+    expect(screen.queryByTestId("message-input")).toBeNull();
+  });
+
+  it("returns to sign in when the session expires", async () => {
+    await renderWorkspace();
+    window.dispatchEvent(new Event("clinical-session-expired"));
+    expect(await screen.findByText("Your session has ended. Sign in again to continue.")).toBeTruthy();
+    expect(screen.queryByTestId("message-input")).toBeNull();
+  });
   it("opens the cited page and returns to the same conversation draft", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    await renderWorkspace();
     await screen.findByTestId("starting-point-explore_topic");
     await user.type(screen.getByTestId("message-input"), "A fictional question");
     await user.click(screen.getByTestId("send-message"));
@@ -89,7 +133,7 @@ describe("workspace interactions", () => {
   it("offers a retry after a source service failure", async () => {
     vi.mocked(api.source).mockRejectedValueOnce(new Error("offline"));
     const user = userEvent.setup();
-    render(<App />);
+    await renderWorkspace();
     await screen.findByTestId("starting-point-explore_topic");
     await user.type(screen.getByTestId("message-input"), "A fictional question");
     await user.click(screen.getByTestId("send-message"));
@@ -99,7 +143,7 @@ describe("workspace interactions", () => {
   });
   it("prepares an editable starter without sending it", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    await renderWorkspace();
     const starter = await screen.findByTestId("starting-point-explore_topic");
     await waitFor(() => expect((starter as HTMLButtonElement).disabled).toBe(false));
     await user.click(starter);
@@ -109,7 +153,7 @@ describe("workspace interactions", () => {
 
   it("sends a new message and a suggested follow-up in the same chat", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    await renderWorkspace();
     const send = await screen.findByTestId("send-message");
     await user.type(screen.getByTestId("message-input"), "A fictional question");
     await user.click(send);
@@ -122,7 +166,7 @@ describe("workspace interactions", () => {
 
   it("applies theme and language preferences", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    await renderWorkspace();
     const theme = await screen.findByTestId("theme-select");
     await user.click(document.querySelector("summary")!);
     await user.selectOptions(theme, "dark");
@@ -134,7 +178,7 @@ describe("workspace interactions", () => {
 
   it("sends the selected language for a new chat and its follow-up", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    await renderWorkspace();
     await user.click(document.querySelector("summary")!);
     await user.selectOptions(await screen.findByTestId("language-select"), "hi");
     await waitFor(() => expect(api.config).toHaveBeenCalledWith("hi", expect.any(AbortSignal)));
@@ -151,7 +195,7 @@ describe("workspace interactions", () => {
   it("keeps the draft when sending fails", async () => {
     vi.mocked(api.create).mockRejectedValueOnce(new Error("offline"));
     const user = userEvent.setup();
-    render(<App />);
+    await renderWorkspace();
     await screen.findByTestId("starting-point-explore_topic");
     await user.type(screen.getByTestId("message-input"), "Keep this draft");
     await user.click(screen.getByTestId("send-message"));

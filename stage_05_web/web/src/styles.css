@@ -142,6 +142,23 @@ h1, h2, p { margin: 0; }
 
 .split-view { display: flex; flex: 1; min-width: 0; min-height: 0; }
 .split-view .conversation { min-width: 0; }
+.signin-page { min-height: 100%; min-height: 100dvh; display: grid; place-items: center; padding: var(--space-16); background: var(--canvas); }
+.signin-card { width: min(100%, 420px); display: grid; gap: var(--space-16); padding: var(--space-32); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-large); overflow-wrap: anywhere; }
+.signin-card .welcome-mark { margin: 0; }
+.signin-card h1 { font-size: var(--mobileTitle-size); line-height: var(--mobileTitle-line); }
+.signin-card label, .signin-settings { display: grid; gap: var(--space-8); }
+.signin-card select { width: 100%; min-width: 0; padding: var(--space-8); background: var(--surfaceMuted); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-small); }
+.signin-notice, .signin-settings { color: var(--muted); font-size: var(--label-size); }
+.signin-settings { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.signout-button { padding: var(--space-8); text-align: left; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-small); }
+.signout-dialog { width: min(420px, calc(100% - 32px)); padding: var(--space-24); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-large); }
+.signout-dialog::backdrop { background: #0006; }
+.signout-dialog h2 { font-size: var(--mobileTitle-size); line-height: var(--mobileTitle-line); }
+.signout-dialog p { margin-top: var(--space-12); overflow-wrap: anywhere; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-8); margin-top: var(--space-24); }
+.dialog-actions button { padding: var(--space-8) var(--space-16); border-radius: var(--radius-small); }
+.dialog-actions button:first-child { background: var(--surface); border: 1px solid var(--border); }
+.account { overflow-wrap: anywhere; min-width: 0; }
 .source-link, .source-retry { display: inline-flex; align-items: center; gap: var(--space-8); margin-top: var(--space-12); padding: var(--space-8) var(--space-12); color: var(--secondary); background: var(--secondarySoft); border: 1px solid var(--border); border-radius: var(--radius-small); font-size: var(--label-size); overflow-wrap: anywhere; text-align: left; }
 .source-divider { width: 8px; flex: 0 0 8px; background: var(--surfaceMuted); border-inline: 1px solid var(--border); cursor: col-resize; touch-action: none; }
 .source-divider:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }

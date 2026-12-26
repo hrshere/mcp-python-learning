@@ -57,6 +57,27 @@ export interface UILabels {
   source_close: string;
   source_resize: string;
   retry: string;
+  demo_sign_in: string;
+  demo_sign_out: string;
+  choose_doctor: string;
+  demo_identity_notice: string;
+  workspace_label: string;
+  sign_in_error: string;
+  sign_out_error: string;
+  signout_confirm_title: string;
+  signout_confirm_message: string;
+  signout_confirm_action: string;
+  session_expired: string;
+}
+
+export interface DemoDoctor { id: string; display_name: string }
+export interface Session {
+  doctor: DemoDoctor;
+  workspace: { id: string; name: string };
+}
+export interface DemoSession extends Session {
+  access_token: string;
+  token_type: "bearer";
 }
 
 export interface StartingPoint {
