@@ -49,6 +49,14 @@ export interface UILabels {
   assistant: string;
   doctor: string;
   demo_notice: string;
+  source_title: string;
+  source_page: string;
+  source_missing: string;
+  source_error: string;
+  source_loading: string;
+  source_close: string;
+  source_resize: string;
+  retry: string;
 }
 
 export interface StartingPoint {
@@ -85,6 +93,19 @@ export interface ChatMessage {
   created_at: string;
   is_mock: boolean;
   suggested_questions?: string[];
+  sources: SourceReference[];
+}
+
+export interface SourceReference {
+  source_id: string;
+  page_number: number;
+  label: string;
+}
+
+export interface SourcePreview {
+  id: string;
+  title: string;
+  pages: { page_number: number; text: string }[];
 }
 
 export interface ChatDetail extends ChatSummary {

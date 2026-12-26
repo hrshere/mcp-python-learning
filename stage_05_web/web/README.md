@@ -1,6 +1,6 @@
 # Clinical Workspace web client
 
-The React client provides the first two workspace screens using the local
+The React client provides the first three workspace screens using the local
 FastAPI contract. Conversations and assistant replies are fictional. The
 backend stores chats in memory and loses them on restart.
 
@@ -32,7 +32,14 @@ It requests UI labels, language options, starting points and feature flags
 from the API. The versioned catalog supplies a limited offline view while the
 API is unavailable. Chat operations require the API.
 
-Attachments, dictation, live voice, patient linking and source viewing remain
-unavailable until their respective services are implemented. The Figma
-reference and [review log](../../design/review-log.md) describe the intended
-interaction and responsive behavior.
+Source links open a fictional text preview of the cited page. On desktop, the
+source sits beside the conversation with a divider that supports pointer and
+keyboard resizing. On narrow screens, the preview fills the available width
+and the return control restores the conversation. Loading, missing source and
+service error states are shown in the viewer. This preview does not render
+PDF files.
+
+Attachments, dictation, live voice and patient linking remain unavailable until
+their respective services are implemented. The Figma reference and
+[review log](../../design/review-log.md) describe the intended interaction and
+responsive behavior.

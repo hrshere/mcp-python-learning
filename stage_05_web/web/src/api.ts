@@ -1,4 +1,4 @@
-import type { ChatDetail, ChatSummary, ErrorResponse, Locale, UIConfig } from "./contracts";
+import type { ChatDetail, ChatSummary, ErrorResponse, Locale, SourcePreview, UIConfig } from "./contracts";
 
 const base = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api/v1").replace(/\/$/, "");
 
@@ -28,6 +28,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  source: (id: string, locale: Locale, signal?: AbortSignal) =>
+    request<SourcePreview>(`/sources/${encodeURIComponent(id)}?locale=${encodeURIComponent(locale)}`, { signal }),
   config: (locale: Locale, signal?: AbortSignal) =>
     request<UIConfig>(`/ui-config?locale=${encodeURIComponent(locale)}`, { signal }),
   chats: (signal?: AbortSignal) => request<{ items: ChatSummary[] }>("/chats", { signal }),

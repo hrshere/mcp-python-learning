@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "./api";
-import type { ChatDetail, ChatSummary, Locale, StartingPoint, Theme, UIConfig } from "./contracts";
+import type { ChatDetail, ChatSummary, Locale, SourceReference, StartingPoint, Theme, UIConfig } from "./contracts";
 import { fallbackConfig } from "./fallback";
 import { Icon, type IconName } from "./Icon";
+import { SourceViewer } from "./SourceViewer";
 import { isSendable, readPreference, resolveTheme, savePreference, validLocale, validTheme } from "./preferences";
 
 const starterIcons: Record<StartingPoint["id"], IconName> = {
@@ -38,6 +39,9 @@ export function App() {
   const [error, setError] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
   const [notice, setNotice] = useState(false);
+  const [source, setSource] = useState<SourceReference | null>(null);
+  const splitRef = useRef<HTMLDivElement>(null);
+  const sourceTrigger = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const historyRef = useRef<HTMLDivElement>(null);
   const followLatest = useRef(true);
@@ -88,6 +92,7 @@ export function App() {
   function newChat() {
     operation.current++;
     setChat(null);
+    setSource(null);
     setDraft("");
     setBusy(false);
     setError(false);
@@ -101,6 +106,7 @@ export function App() {
   async function openChat(id: string) {
     const token = ++operation.current;
     setDrawer(false);
+    setSource(null);
     setBusy(true);
     setError(false);
     setNotice(false);
@@ -155,6 +161,11 @@ export function App() {
   function submit(event: FormEvent) {
     event.preventDefault();
     void send();
+  }
+
+  function closeSource() {
+    setSource(null);
+    requestAnimationFrame(() => sourceTrigger.current?.focus());
   }
 
   const labels = config.labels;
@@ -244,7 +255,7 @@ export function App() {
                 </button>)}
               </section>}
             </div>
-          </div> : <div className="conversation">
+          </div> : <div className={`split-view ${source ? "source-open" : ""}`} ref={splitRef}><div className="conversation">
             <div className="history" ref={historyRef} onScroll={() => {
               const el = historyRef.current;
               if (!el) return;
@@ -261,6 +272,14 @@ export function App() {
                     {message.is_mock && <span> · {labels.draft_for_review}</span>}
                   </div>
                   <p>{message.text}</p>
+                  {features.source_viewer && message.role === "assistant" && message.sources?.map((reference) =>
+                    <button key={`${reference.source_id}-${reference.page_number}`} className="source-link"
+                      onClick={(event) => {
+                        sourceTrigger.current = event.currentTarget;
+                        setSource(reference);
+                      }}>
+                      <Icon name="document" size={17} />{labels.view_source} · {reference.label}
+                    </button>)}
                   {message.role === "assistant" && index === chat.messages.length - 1 &&
                     Boolean(message.suggested_questions?.length) &&
                     <div className="suggested-questions">
@@ -281,7 +300,8 @@ export function App() {
             <div className="composer-wrap">
               <Composer {...{ labels, features, draft, setDraft, inputRef, busy, online, submit }} />
             </div>
-          </div>}
+          </div>{source && <SourceViewer source={source} locale={locale} labels={labels}
+            container={splitRef} close={closeSource} />}</div>}
           {(error || notice || busy) && <div className="feedback" role="status">
             {busy ? labels.loading : error ? labels.unavailable : labels.unavailable}
             {error && !online && <button onClick={() => setRetry((n) => n + 1)}>{labels.system} ↻</button>}

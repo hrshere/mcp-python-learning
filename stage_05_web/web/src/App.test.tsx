@@ -7,9 +7,10 @@ import { App } from "./App";
 import type { ChatDetail, Locale, UIConfig } from "./contracts";
 import { fallbackConfig } from "./fallback";
 
-vi.mock("./api", () => ({
+vi.mock("./api", async (importOriginal) => ({
+  ...await importOriginal<typeof import("./api")>(),
   api: {
-    config: vi.fn(), chats: vi.fn(), chat: vi.fn(), create: vi.fn(), send: vi.fn(),
+    config: vi.fn(), chats: vi.fn(), chat: vi.fn(), create: vi.fn(), send: vi.fn(), source: vi.fn(),
   },
 }));
 
@@ -17,7 +18,7 @@ function config(locale: Locale): UIConfig {
   const value = fallbackConfig(locale);
   return {
     ...value,
-    features: { ...value.features, new_chat: true, starting_points: true },
+    features: { ...value.features, new_chat: true, starting_points: true, source_viewer: true },
   };
 }
 
@@ -28,9 +29,9 @@ const chat: ChatDetail = {
   created_at: "2026-01-01T00:00:00Z",
   updated_at: "2026-01-01T00:00:00Z",
   messages: [
-    { id: "d1", role: "doctor", text: "A fictional question", created_at: "2026-01-01T00:00:00Z", is_mock: false },
+    { id: "d1", role: "doctor", text: "A fictional question", created_at: "2026-01-01T00:00:00Z", is_mock: false, sources: [] },
     { id: "a1", role: "assistant", text: "A mock reply", created_at: "2026-01-01T00:00:00Z", is_mock: true,
-      suggested_questions: ["A suggested question"] },
+      suggested_questions: ["A suggested question"], sources: [{ source_id: "workspace-guide", page_number: 1, label: "Guide" }] },
   ],
 };
 
@@ -48,12 +49,16 @@ beforeEach(() => {
   vi.mocked(api.config).mockImplementation(async (locale) => config(locale));
   vi.mocked(api.chats).mockResolvedValue({ items: [] });
   vi.mocked(api.create).mockResolvedValue(chat);
+  vi.mocked(api.source).mockResolvedValue({
+    id: "workspace-guide", title: "Fictional guide",
+    pages: [{ page_number: 1, text: "Fictional source text" }],
+  });
   vi.mocked(api.send).mockResolvedValue({
     ...chat,
     messages: [
       ...chat.messages,
-      { id: "d2", role: "doctor", text: "A suggested question", created_at: chat.created_at, is_mock: false },
-      { id: "a2", role: "assistant", text: "Another mock reply", created_at: chat.created_at, is_mock: true },
+      { id: "d2", role: "doctor", text: "A suggested question", created_at: chat.created_at, is_mock: false, sources: [] },
+      { id: "a2", role: "assistant", text: "Another mock reply", created_at: chat.created_at, is_mock: true, sources: [] },
     ],
   });
 });
@@ -65,6 +70,33 @@ afterEach(() => {
 });
 
 describe("workspace interactions", () => {
+  it("opens the cited page and returns to the same conversation draft", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByTestId("starting-point-explore_topic");
+    await user.type(screen.getByTestId("message-input"), "A fictional question");
+    await user.click(screen.getByTestId("send-message"));
+    const link = await screen.findByRole("button", { name: /View source.*Guide/i });
+    await user.type(screen.getByTestId("message-input"), "Unsent draft");
+    await user.click(link);
+    expect(await screen.findByText("Fictional source text")).toBeTruthy();
+    expect(api.source).toHaveBeenCalledWith("workspace-guide", "en", expect.any(AbortSignal));
+    await user.click(screen.getByRole("button", { name: "Return to chat" }));
+    expect((screen.getByTestId("message-input") as HTMLTextAreaElement).value).toBe("Unsent draft");
+    await waitFor(() => expect(document.activeElement).toBe(link));
+  });
+
+  it("offers a retry after a source service failure", async () => {
+    vi.mocked(api.source).mockRejectedValueOnce(new Error("offline"));
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByTestId("starting-point-explore_topic");
+    await user.type(screen.getByTestId("message-input"), "A fictional question");
+    await user.click(screen.getByTestId("send-message"));
+    await user.click(await screen.findByRole("button", { name: /View source.*Guide/i }));
+    await user.click(await screen.findByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Fictional source text")).toBeTruthy();
+  });
   it("prepares an editable starter without sending it", async () => {
     const user = userEvent.setup();
     render(<App />);
