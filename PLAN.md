@@ -1,5 +1,9 @@
 # Stage 03 Testing and Mocking Plan
 
+> **Paused for UI work.** Stage 03 is frozen at the selected-passage generation
+> diagnostic. See the [handoff and pending checks](docs/stage_03_pause_and_ui_handoff.md)
+> for the latest verification results and the proposed UI starting point.
+
 ## Current status
 
 ### Scope and reference decisions
