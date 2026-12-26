@@ -1,0 +1,129 @@
+{
+  "version": "1.0",
+  "default_locale": "en",
+  "locales": [
+    {"code": "en", "label": "English"},
+    {"code": "hi", "label": "हिन्दी"}
+  ],
+  "themes": ["system", "light", "dark"],
+  "default_theme": "system",
+  "features": {
+    "new_chat": true,
+    "starting_points": true,
+    "attachments": false,
+    "dictation": false,
+    "live_voice": false,
+    "patient_linking": false,
+    "source_viewer": false,
+    "theme_switcher": true,
+    "language_switcher": true
+  },
+  "translations": {
+    "en": {
+      "labels": {
+        "app_name": "Clinical Workspace",
+        "workspace": "Workspace",
+        "personal_workspace": "Personal workspace",
+        "new_chat": "New chat",
+        "recent_chats": "Recent chats",
+        "patients": "Patients",
+        "general_chat": "General chat",
+        "patient_linked": "Patient linked",
+        "heading": "What would you like to explore?",
+        "subtitle": "Ask a question, review a document, or start a consultation.",
+        "input_placeholder": "Ask a clinical question...",
+        "attach": "Attach",
+        "dictate": "Dictate",
+        "live_voice": "Live voice",
+        "send": "Send",
+        "starting_points": "Try a starting point",
+        "appearance": "Appearance",
+        "language": "Language",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System",
+        "no_recent_chats": "No recent chats yet",
+        "no_patients": "No patients linked yet",
+        "draft_for_review": "Draft for review",
+        "view_source": "View source",
+        "unavailable": "This feature is not available yet.",
+        "loading": "Loading",
+        "close": "Close",
+        "menu": "Open menu",
+        "cancel": "Cancel",
+        "jump_to_latest": "Jump to latest",
+        "assistant": "Workspace assistant",
+        "doctor": "Doctor",
+        "demo_notice": "Workspace preview · Fictional data only",
+        "retry": "Retry",
+        "network_error": "The workspace could not be reached. Please try again.",
+        "settings": "Settings",
+        "mock_notice": "Preview reply · Live AI is not connected"
+      },
+      "mock_reply": "This is a mock reply for workspace preview. Live AI is not connected.",
+      "suggested_questions": [
+        "Why are these questions important?",
+        "Which warning signs should I ask about?",
+        "Can you prioritize these questions?"
+      ],
+      "starting_points": [
+        {"id": "explore_topic", "label": "Explore a clinical topic", "prompt": "Help me explore [clinical topic].", "action": "prefill"},
+        {"id": "review_document", "label": "Review a document", "prompt": "Review this document.", "action": "select_file"},
+        {"id": "draft_followups", "label": "Draft follow-up questions", "prompt": "Suggest follow-up questions for [patient complaint].", "action": "prefill"}
+      ]
+    },
+    "hi": {
+      "labels": {
+        "app_name": "क्लिनिकल वर्कस्पेस",
+        "workspace": "वर्कस्पेस",
+        "personal_workspace": "निजी वर्कस्पेस",
+        "new_chat": "नई चैट",
+        "recent_chats": "हाल की चैट",
+        "patients": "मरीज़",
+        "general_chat": "सामान्य चैट",
+        "patient_linked": "मरीज़ से जुड़ी चैट",
+        "heading": "आप किस विषय पर बात करना चाहेंगे?",
+        "subtitle": "सवाल पूछें, दस्तावेज़ देखें या परामर्श शुरू करें।",
+        "input_placeholder": "क्लिनिकल सवाल पूछें...",
+        "attach": "फ़ाइल जोड़ें",
+        "dictate": "बोलकर लिखें",
+        "live_voice": "लाइव बातचीत",
+        "send": "भेजें",
+        "starting_points": "यहाँ से शुरू करें",
+        "appearance": "दिखावट",
+        "language": "भाषा",
+        "light": "हल्का",
+        "dark": "गहरा",
+        "system": "सिस्टम",
+        "no_recent_chats": "अभी कोई हाल की चैट नहीं है",
+        "no_patients": "अभी कोई मरीज़ जुड़ा नहीं है",
+        "draft_for_review": "समीक्षा के लिए मसौदा",
+        "view_source": "स्रोत देखें",
+        "unavailable": "यह सुविधा अभी उपलब्ध नहीं है।",
+        "loading": "लोड हो रहा है",
+        "close": "बंद करें",
+        "menu": "मेन्यू खोलें",
+        "cancel": "रद्द करें",
+        "jump_to_latest": "सबसे नए संदेश पर जाएँ",
+        "assistant": "वर्कस्पेस सहायक",
+        "doctor": "डॉक्टर",
+        "demo_notice": "वर्कस्पेस का पूर्वावलोकन · केवल काल्पनिक डेटा",
+        "retry": "फिर कोशिश करें",
+        "network_error": "वर्कस्पेस से संपर्क नहीं हो सका। फिर कोशिश करें।",
+        "settings": "सेटिंग्स",
+        "mock_notice": "नमूना जवाब · लाइव AI जुड़ा नहीं है"
+      },
+      "mock_reply": "यह वर्कस्पेस के पूर्वावलोकन के लिए नमूना जवाब है। लाइव AI जुड़ा नहीं है।",
+      "suggested_questions": [
+        "ये सवाल क्यों महत्वपूर्ण हैं?",
+        "किन चेतावनी संकेतों के बारे में पूछना चाहिए?",
+        "क्या आप इन सवालों को प्राथमिकता के क्रम में रख सकते हैं?"
+      ],
+      "starting_points": [
+        {"id": "explore_topic", "label": "क्लिनिकल विषय समझें", "prompt": "मुझे [क्लिनिकल विषय] समझने में मदद करें।", "action": "prefill"},
+        {"id": "review_document", "label": "दस्तावेज़ की समीक्षा करें", "prompt": "इस दस्तावेज़ की समीक्षा करें।", "action": "select_file"},
+        {"id": "draft_followups", "label": "अगले सवाल तैयार करें", "prompt": "[मरीज़ की शिकायत] के लिए अगले सवाल सुझाएँ।", "action": "prefill"}
+      ]
+    }
+  }
+}

@@ -1,0 +1,151 @@
+"""Public contracts for the first workspace API slice."""
+
+from datetime import datetime
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+
+class Contract(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+Locale = Literal["en", "hi"]
+Theme = Literal["system", "light", "dark"]
+StarterId = Literal["explore_topic", "review_document", "draft_followups"]
+StarterAction = Literal["prefill", "select_file"]
+MessageText = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)
+]
+
+
+class FeatureFlags(Contract):
+    new_chat: bool
+    starting_points: bool
+    attachments: bool
+    dictation: bool
+    live_voice: bool
+    patient_linking: bool
+    source_viewer: bool
+    theme_switcher: bool
+    language_switcher: bool
+
+
+class LocaleOption(Contract):
+    code: Locale
+    label: str
+
+
+class UILabels(Contract):
+    app_name: str
+    workspace: str
+    personal_workspace: str
+    new_chat: str
+    recent_chats: str
+    patients: str
+    general_chat: str
+    patient_linked: str
+    heading: str
+    subtitle: str
+    input_placeholder: str
+    attach: str
+    dictate: str
+    live_voice: str
+    send: str
+    starting_points: str
+    appearance: str
+    language: str
+    light: str
+    dark: str
+    system: str
+    no_recent_chats: str
+    no_patients: str
+    draft_for_review: str
+    view_source: str
+    unavailable: str
+    loading: str
+    close: str
+    menu: str
+    cancel: str
+    jump_to_latest: str
+    assistant: str
+    doctor: str
+    demo_notice: str
+    retry: str
+    network_error: str
+    settings: str
+    mock_notice: str
+
+
+class StartingPoint(Contract):
+    id: StarterId
+    label: str
+    prompt: str
+    action: StarterAction
+
+
+class UIConfig(Contract):
+    version: str
+    locale: Locale
+    default_locale: Locale
+    locales: list[LocaleOption]
+    themes: list[Theme]
+    default_theme: Theme
+    features: FeatureFlags
+    labels: UILabels
+    starting_points: list[StartingPoint]
+
+
+class CreateChatRequest(Contract):
+    first_message: MessageText
+    locale: str | None = None
+
+
+class SendMessageRequest(Contract):
+    text: MessageText
+    locale: str | None = None
+
+
+class ChatMessage(Contract):
+    id: UUID
+    role: Literal["doctor", "assistant"]
+    text: str
+    created_at: datetime
+    is_mock: bool
+    suggested_questions: list[str] = Field(default_factory=list, max_length=3)
+
+
+class ChatSummary(Contract):
+    id: UUID
+    title: str
+    context: Literal["general"]
+    created_at: datetime
+    updated_at: datetime
+
+
+class ChatDetail(ChatSummary):
+    messages: list[ChatMessage]
+
+
+class ChatList(Contract):
+    items: list[ChatSummary]
+
+
+class ErrorDetail(Contract):
+    field: str
+    message: str
+
+
+class ErrorBody(Contract):
+    code: str
+    message: str
+    details: list[ErrorDetail]
+
+
+class ErrorResponse(Contract):
+    error: ErrorBody
+
+
+class HealthResponse(Contract):
+    status: Literal["ok"]
