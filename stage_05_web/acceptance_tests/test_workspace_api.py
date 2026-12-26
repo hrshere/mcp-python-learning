@@ -1,79 +1,32 @@
 """Black box checks for the Stage 05 workspace API over local HTTP."""
 
-import json
-import socket
-import subprocess
-import sys
-import tempfile
-import time
+import asyncio
 import unittest
-from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.request import ProxyHandler, Request, build_opener
 from uuid import UUID, uuid4
 
-ROOT = Path(__file__).resolve().parents[2]
-LOCAL_HTTP = build_opener(ProxyHandler({}))
+from asgi_client import asgi_request
 
 
 class WorkspaceAPIAcceptance(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        # Use a fresh process and an ephemeral loopback port for every run.
-        with socket.socket() as sock:
-            sock.bind(("127.0.0.1", 0))
-            port = sock.getsockname()[1]
-        cls.base = f"http://127.0.0.1:{port}"
-        cls.log = tempfile.TemporaryFile(mode="w+b")
-        cls.server = subprocess.Popen(
-            [
-                sys.executable, "-m", "uvicorn",
-                "stage_05_web.backend.app.main:app",
-                "--host", "127.0.0.1", "--port", str(port),
-                "--log-level", "error",
-            ],
-            cwd=ROOT,
-            stdout=subprocess.DEVNULL,
-            stderr=cls.log,
-        )
-        cls.addClassCleanup(cls._stop_server)
-        deadline = time.monotonic() + 15
-        while time.monotonic() < deadline and cls.server.poll() is None:
-            try:
-                status, body = cls.request("GET", "/api/v1/health")
-                if status == 200 and body.get("status") == "ok":
-                    return
-            except (OSError, URLError, ValueError):
-                pass
-            time.sleep(0.1)
-        cls.log.seek(0)
-        output = cls.log.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Workspace API did not start. Install backend requirements. {output}")
+        from stage_05_web.backend.app.main import app
 
-    @classmethod
-    def _stop_server(cls):
-        if cls.server.poll() is None:
-            cls.server.terminate()
-            try:
-                cls.server.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                cls.server.kill()
-                cls.server.wait(timeout=5)
-        cls.log.close()
+        cls.app = app
+        status, session = asyncio.run(asgi_request(
+            app, "POST", "/api/v1/auth/demo-session", {"doctor_id": "doctor-mira"}
+        ))
+        if status != 200:
+            raise RuntimeError("Could not create a fictional test session")
+        cls.token = session["access_token"]
+        cls.addClassCleanup(lambda: asyncio.run(asgi_request(
+            app, "DELETE", "/api/v1/session", token=cls.token
+        )))
 
     @classmethod
     def request(cls, method, path, payload=None):
-        data = None if payload is None else json.dumps(payload).encode("utf-8")
-        req = Request(
-            cls.base + path, data=data, method=method,
-            headers={"Content-Type": "application/json"},
-        )
-        try:
-            response = LOCAL_HTTP.open(req, timeout=5)
-        except HTTPError as error:
-            response = error
-        with response:
-            return response.status, json.load(response)
+        token = cls.token if path.startswith("/api/v1/chats") else None
+        return asyncio.run(asgi_request(cls.app, method, path, payload, token))
 
     def test_localized_configuration_and_fallback(self):
         """Both locales have a stable shape and unknown locales fall back."""

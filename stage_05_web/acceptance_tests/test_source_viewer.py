@@ -1,52 +1,10 @@
 """Exercise the public Screen 03 HTTP contract through the local ASGI app."""
 
 import asyncio
-import json
 import unittest
-from urllib.parse import urlsplit
 
 
-async def asgi_request(app, method, url, payload=None):
-    """Send a JSON request through the full HTTP stack without opening a socket."""
-    parsed = urlsplit(url)
-    body = b"" if payload is None else json.dumps(payload).encode("utf-8")
-    headers = [(b"host", b"testserver")]
-    if payload is not None:
-        headers.append((b"content-type", b"application/json"))
-    scope = {
-        "type": "http",
-        "asgi": {"version": "3.0", "spec_version": "2.3"},
-        "http_version": "1.1",
-        "method": method,
-        "scheme": "http",
-        "path": parsed.path,
-        "raw_path": parsed.path.encode("ascii"),
-        "query_string": parsed.query.encode("ascii"),
-        "root_path": "",
-        "headers": headers,
-        "client": ("127.0.0.1", 12345),
-        "server": ("testserver", 80),
-    }
-    received = False
-    status = None
-    chunks = []
-
-    async def receive():
-        nonlocal received
-        if received:
-            return {"type": "http.disconnect"}
-        received = True
-        return {"type": "http.request", "body": body, "more_body": False}
-
-    async def send(event):
-        nonlocal status
-        if event["type"] == "http.response.start":
-            status = event["status"]
-        elif event["type"] == "http.response.body":
-            chunks.append(event.get("body", b""))
-
-    await app(scope, receive, send)
-    return status, json.loads(b"".join(chunks))
+from asgi_client import asgi_request
 
 
 class SourceViewerAcceptance(unittest.TestCase):
@@ -56,13 +14,19 @@ class SourceViewerAcceptance(unittest.TestCase):
 
         cls.app = app
 
-    def request(self, method, url, payload=None):
-        return asyncio.run(asgi_request(self.app, method, url, payload))
+    def request(self, method, url, payload=None, token=None):
+        return asyncio.run(asgi_request(self.app, method, url, payload, token))
 
     def test_message_sources_resolve_to_requested_pages(self):
         """Every assistant reference resolves to a page in its source."""
+        status, session = self.request(
+            "POST", "/api/v1/auth/demo-session", {"doctor_id": "doctor-mira"}
+        )
+        self.assertIn(status, (200, 201))
+        token = session["access_token"]
+        self.addCleanup(self.request, "DELETE", "/api/v1/session", token=token)
         status, chat = self.request(
-            "POST", "/api/v1/chats", {"first_message": "Fictional review question"}
+            "POST", "/api/v1/chats", {"first_message": "Fictional review question"}, token
         )
         self.assertEqual(status, 201)
         self.assertEqual(chat["context"], "general")
@@ -86,12 +50,12 @@ class SourceViewerAcceptance(unittest.TestCase):
                 self.assertTrue(pages[reference["page_number"]].strip())
 
         path = f"/api/v1/chats/{chat['id']}"
-        status, updated = self.request("POST", f"{path}/messages", {"text": "A follow-up"})
+        status, updated = self.request("POST", f"{path}/messages", {"text": "A follow-up"}, token)
         self.assertIn(status, (200, 201))
         self.assertEqual(updated["messages"][:2], chat["messages"])
         self.assertEqual(updated["messages"][2]["sources"], [])
         self.assertTrue(updated["messages"][3]["sources"])
-        status, stored = self.request("GET", path)
+        status, stored = self.request("GET", path, token=token)
         self.assertEqual(status, 200)
         self.assertEqual(stored, updated)
 
