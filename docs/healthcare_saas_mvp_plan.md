@@ -1,5 +1,13 @@
 # Healthcare AI SaaS — MVP Plan
 
+> The current web-stack decision is React with FastAPI. See the
+> [Stage 05 web architecture](stage_05_web_architecture.md) for updated UI and
+> backend requirements. Earlier Django proposals below are historical.
+
+The [Stage 05 delivery log](stage_05_delivery_log.md) records the working
+fictional-data preview and its tests. Patient records, workspace authorization,
+durable storage and live AI remain pending.
+
 ## Goal
 
 Support one clinician working in a personal practice and an authorized hospital workspace under one account. Each workspace keeps its patient records and AI sessions separate. Use synthetic data for the pilot.
@@ -58,7 +66,9 @@ Review each milestone with a synthetic example, write tests for the agreed behav
 
 ## Development foundation
 
-Proposed starting stack is Django with PostgreSQL. The existing Stage 03 scripts remain a separate reference and AI prototype. Introduce the SaaS backend in its own directory when implementation begins.
+The earlier starting proposal used Django with PostgreSQL. The current stack
+is FastAPI and React, with PostgreSQL still proposed for durable storage.
+The Stage 03 scripts remain a separate AI prototype.
 
 1. **Project foundation** — Create the Django project, environment configuration, PostgreSQL connection and a minimal custom user model before the first migration. Keep secrets outside source control.
 2. **Workspaces and memberships** — Add organizations or practices, facilities and membership roles. Create a personal workspace during onboarding and authorize every workspace selection.
@@ -70,7 +80,9 @@ Proposed starting stack is Django with PostgreSQL. The existing Stage 03 scripts
 
 The first deliverable is one clinician account with access to a personal practice and an invited hospital workspace. The user can switch workspaces, and an unauthorized workspace request is denied. Begin with identity and membership tests, then implement the smallest working path. Add patient data in the following checkpoint.
 
-The proposed framework and directory layout can be reviewed before creating the project. See [Django authentication guidance](https://docs.djangoproject.com/en/6.0/topics/auth/customizing/) for the custom user model decision.
+The Django-specific steps above are historical. Review the current
+[web architecture](stage_05_web_architecture.md) before implementing identity,
+workspace isolation or persistence.
 
 ### AI experiment 1: reference retrieval
 
@@ -103,9 +115,13 @@ First check the embedding model. The current scripts use `text-embedding-004`, w
 
 Keep the evaluation free of patient data. Workspace authorization remains a separate deployment requirement. The current unit tests use mocks and do not measure retrieval quality.
 
-### AI readiness review
+### Earlier AI readiness review
 
 Stage 03 provides a reference ingestion script, MCP retrieval and clinical suggestion tools, and a demo client. Local tests currently cover chunking, startup checks and a successful mocked embedding. Retrieval, generation and full ingestion still need automated coverage and live service verification.
+
+This was the initial review. See the
+[Stage 03 pause record](stage_03_pause_and_ui_handoff.md) for the later
+verification results and outstanding clinical checks.
 
 Before integrating with the clinical workflow, handle missing or failed retrieval explicitly so error messages cannot become medical reference context. Evaluate relevance, citations, clinical quality and failure behavior with appropriate reviewers. Add workspace authorization and encounter scoped access, and confirm provider processing and reference licensing before using real patient data. The prototype is available for development experiments with synthetic data.
 

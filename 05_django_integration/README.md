@@ -1,8 +1,9 @@
-# Module 05: Django Web & API Integration
+# Stage 05 · Legacy Django planning directory
 
-In this module, we leverage your Python & Django background to build a web application:
-1. Django REST Framework APIs exposing Agent & MCP endpoints.
-2. WebSockets / Server-Sent Events for streaming agent thought logs to a frontend UI.
-3. Database persistence for conversation history, vector indexes, and user sessions.
+The project now uses React and FastAPI for Stage 05. The working local preview
+is in [stage_05_web](../stage_05_web/). This directory retains its original name
+for historical references.
 
-*(Upcoming stage)*
+See the [web architecture](../docs/stage_05_web_architecture.md) for the current
+design and [delivery log](../docs/stage_05_delivery_log.md) for implemented
+features, checks and remaining work.
