@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif">
+  <g id="Background">
+    <rect width="1440" height="900" fill="#F7F9FA"/>
+    <rect width="270" height="900" fill="#EEF3F4"/>
+    <rect x="1080" width="360" height="900" fill="#FFFFFF"/>
+    <path d="M269.5 0V900M1079.5 0V900M270 71.5H1440" stroke="#D6E1E3"/>
+  </g>
+  <g id="Sidebar">
+    <g transform="translate(24 23)">
+      <rect width="40" height="40" rx="12" fill="#176A70"/>
+      <path d="M17 9h6v8h8v6h-8v8h-6v-8H9v-6h8z" fill="#FFFFFF"/>
+      <text x="50" y="17" font-size="16" font-weight="650" fill="#182C34">Clinical</text>
+      <text x="50" y="35" font-size="13" fill="#506771">Workspace</text>
+    </g>
+    <g transform="translate(20 91)">
+      <rect width="230" height="46" rx="12" fill="#176A70"/>
+      <path d="M17 15h14v16H17zM20 19h8m-8 4h6" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+      <text x="44" y="29" font-size="15" font-weight="600" fill="#FFFFFF">New chat</text>
+      <path d="M204 17v12m-6-6h12" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <text x="24" y="177" font-size="12" font-weight="650" letter-spacing="1.1" fill="#506771">RECENT CHATS</text>
+    <rect x="14" y="190" width="242" height="40" rx="10" fill="#DBEEEB"/>
+    <path d="M27 201h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-8l-5 4v-4h-2a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z" fill="none" stroke="#176A70" stroke-width="1.6"/>
+    <text x="55" y="215" font-size="14" font-weight="600" fill="#176A70">Consultation follow-ups</text>
+    <path d="M26 247h16a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-8l-5 4v-4h-3a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z" fill="none" stroke="#506771" stroke-width="1.6"/>
+    <text x="55" y="260" font-size="14" fill="#182C34">Clinical reference search</text>
+    <path d="M24 285H246" stroke="#D6E1E3"/>
+    <text x="24" y="318" font-size="12" font-weight="650" letter-spacing="1.1" fill="#506771">PATIENTS</text>
+    <g transform="translate(24 335)">
+      <circle cx="13" cy="13" r="13" fill="#DBEEEB"/><text x="13" y="17" font-size="10" font-weight="650" text-anchor="middle" fill="#176A70">AM</text>
+      <text x="38" y="18" font-size="14" font-weight="500" fill="#182C34">Aarav Mehta</text>
+    </g>
+    <g transform="translate(24 375)">
+      <circle cx="13" cy="13" r="13" fill="#E8EDFA"/><text x="13" y="17" font-size="10" font-weight="650" text-anchor="middle" fill="#4663A1">LR</text>
+      <text x="38" y="18" font-size="14" font-weight="500" fill="#182C34">Leena Rao</text>
+    </g>
+    <g transform="translate(20 820)">
+      <path d="M0 0H230" stroke="#D6E1E3"/>
+      <circle cx="21" cy="37" r="19" fill="#176A70"/>
+      <text x="21" y="42" font-size="13" font-weight="650" fill="#FFFFFF" text-anchor="middle">MS</text>
+      <text x="50" y="33" font-size="14" font-weight="650" fill="#182C34">Dr. Mira Shah</text>
+      <text x="50" y="52" font-size="12" fill="#506771">Personal workspace</text>
+    </g>
+  </g>
+  <g id="Top-bar">
+    <text x="301" y="43" font-size="14" fill="#506771">Workspace</text>
+    <path d="m378 30 5 6-5 6" fill="none" stroke="#506771" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="398" y="43" font-size="15" font-weight="600" fill="#182C34">Consultation follow-ups</text>
+    <rect x="895" y="22" width="156" height="28" rx="14" fill="#DBEEEB"/>
+    <circle cx="911" cy="36" r="4" fill="#176A70"/>
+    <text x="922" y="41" font-size="12" font-weight="600" fill="#176A70">Patient linked</text>
+  </g>
+  <g id="Conversation">
+    <text x="334" y="117" font-size="12" font-weight="650" letter-spacing="1" fill="#506771">CONVERSATION</text>
+    <text x="334" y="150" font-size="24" font-weight="650" fill="#182C34">Consultation follow-ups</text>
+    <text x="334" y="175" font-size="14" fill="#506771">Aarav Mehta · Consultation 1</text>
+    <g id="Doctor-message">
+      <rect x="420" y="207" width="595" height="91" rx="18" fill="#DBEEEB"/>
+      <text x="441" y="238" font-size="15" fill="#182C34">Help me organize follow-up questions for this</text>
+      <text x="441" y="261" font-size="15" fill="#182C34">consultation note.</text>
+    </g>
+    <g id="Assistant-message">
+      <rect x="334" y="331" width="35" height="35" rx="11" fill="#176A70"/>
+      <path d="M14 7h7v7h7v7h-7v7h-7v-7H7v-7h7z" fill="#FFFFFF"/>
+      <text x="381" y="347" font-size="15" font-weight="650" fill="#182C34">Workspace assistant</text>
+      <text x="381" y="368" font-size="12" fill="#506771">Draft for review</text>
+      <text x="381" y="408" font-size="16" fill="#182C34">Here are a few questions to review with the patient.</text>
+      <g font-size="15" fill="#182C34">
+        <circle cx="390" cy="440" r="10" fill="#DBEEEB"/><text x="390" y="445" font-size="12" font-weight="650" text-anchor="middle" fill="#176A70">1</text>
+        <text x="411" y="445">When did the symptoms begin?</text>
+        <circle cx="390" cy="478" r="10" fill="#DBEEEB"/><text x="390" y="483" font-size="12" font-weight="650" text-anchor="middle" fill="#176A70">2</text>
+        <text x="411" y="483">What makes them better or worse?</text>
+        <circle cx="390" cy="516" r="10" fill="#DBEEEB"/><text x="390" y="521" font-size="12" font-weight="650" text-anchor="middle" fill="#176A70">3</text>
+        <text x="411" y="521">What other symptoms have you noticed?</text>
+      </g>
+      <g id="Source-link" transform="translate(381 550)">
+        <rect width="149" height="34" rx="9" fill="#E8EDFA"/>
+        <path d="M11 8h9l4 4v14H11zM20 8v5h4" fill="none" stroke="#4663A1" stroke-width="1.5" stroke-linejoin="round"/>
+        <text x="32" y="22" font-size="13" font-weight="600" fill="#4663A1">View source</text>
+      </g>
+    </g>
+    <g id="Composer" transform="translate(334 726)">
+      <rect y="3" width="712" height="132" rx="20" fill="#D6E1E3" opacity=".5"/>
+      <rect width="712" height="132" rx="20" fill="#FFFFFF" stroke="#B9CECF" stroke-width="1.5"/>
+      <text x="20" y="34" font-size="16" fill="#506771">Ask a follow-up…</text>
+      <text x="20" y="107" font-size="14" font-weight="550" fill="#506771">＋ Attach</text>
+      <g transform="translate(654 76)">
+        <rect width="38" height="38" rx="11" fill="#176A70"/>
+        <path d="M19 28V10m-7 7 7-7 7 7" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </g>
+  <g id="Document-viewer">
+    <path d="M1103 29h14l5 5v14h-19zM1117 29v6h5" fill="none" stroke="#4663A1" stroke-width="1.7" stroke-linejoin="round"/>
+    <text x="1134" y="43" font-size="15" font-weight="650" fill="#182C34">Document preview</text>
+    <path d="m1401 29 13 13m0-13-13 13" stroke="#506771" stroke-width="1.7" stroke-linecap="round"/>
+    <rect x="1096" y="91" width="328" height="48" rx="11" fill="#F1F5F5"/>
+    <text x="1112" y="120" font-size="14" font-weight="600" fill="#182C34">Consultation notes.pdf</text>
+    <rect x="1096" y="157" width="328" height="476" rx="12" fill="#EEF3F4"/>
+    <rect x="1110" y="172" width="300" height="430" rx="3" fill="#FFFFFF" stroke="#D6E1E3"/>
+    <text x="1130" y="207" font-size="10" font-weight="650" letter-spacing=".9" fill="#176A70">FICTIONAL DOCUMENT</text>
+    <text x="1130" y="239" font-size="20" font-weight="650" fill="#182C34">Consultation notes</text>
+    <path d="M1130 257H1390" stroke="#D6E1E3"/>
+    <text x="1130" y="286" font-size="13" font-weight="650" fill="#182C34">Summary</text>
+    <g stroke="#D6E1E3" stroke-width="6" stroke-linecap="round">
+      <path d="M1133 307H1384M1133 324H1370M1133 341H1384M1133 358H1306"/>
+    </g>
+    <rect x="1124" y="382" width="271" height="83" rx="6" fill="#DBEEEB"/>
+    <text x="1134" y="402" font-size="12" font-weight="650" fill="#176A70">Follow-up context</text>
+    <g stroke="#8CBEB8" stroke-width="5" stroke-linecap="round"><path d="M1137 420H1378M1137 435H1362M1137 450H1304"/></g>
+    <text x="1130" y="493" font-size="13" font-weight="650" fill="#182C34">Review notes</text>
+    <g stroke="#D6E1E3" stroke-width="6" stroke-linecap="round"><path d="M1133 512H1384M1133 529H1359M1133 546H1378"/></g>
+    <text x="1260" y="620" text-anchor="middle" font-size="12" fill="#506771">Page 1 of 1</text>
+  </g>
+</svg>

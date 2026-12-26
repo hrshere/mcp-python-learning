@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="hero-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#315B5A" /><stop offset="1" stop-color="#234C4D" />
+    </linearGradient>
+  </defs>
+  <g id="Background">
+    <rect width="1440" height="900" fill="#111D23" />
+    <rect width="270" height="900" fill="#18282F" />
+    <path d="M269.5 0V900M270 71.5H1440" stroke="#3A515A" />
+  </g>
+  <g id="Sidebar">
+    <g id="Brand" transform="translate(24 23)">
+      <rect width="40" height="40" rx="12" fill="#79D0C6" />
+      <path d="M17 9h6v8h8v6h-8v8h-6v-8H9v-6h8z" fill="#102B2C" />
+      <text x="50" y="17" font-size="16" font-weight="650" fill="#E7F0F2">Clinical</text>
+      <text x="50" y="35" font-size="13" fill="#AEC2C8">Workspace</text>
+    </g>
+    <g id="New-chat-button" transform="translate(20 91)">
+      <rect width="230" height="46" rx="12" fill="#79D0C6" />
+      <g fill="none" stroke="#102B2C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 15h14v16H17zM20 19h8M20 23h6" />
+      </g>
+      <text x="44" y="29" font-size="15" font-weight="600" fill="#102B2C">New chat</text>
+      <path d="M204 17v12m-6-6h12" stroke="#102B2C" stroke-width="1.8" stroke-linecap="round" />
+    </g>
+    <g id="Recent-chats">
+      <text x="24" y="177" font-size="12" font-weight="650" letter-spacing="1.1" fill="#AEC2C8">RECENT CHATS</text>
+      <g transform="translate(24 195)" fill="none" stroke="#AEC2C8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3h15a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 4v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" />
+      </g>
+      <text x="55" y="211" font-size="14" fill="#E7F0F2">Clinical reference search</text>
+      <g transform="translate(24 233)" fill="none" stroke="#AEC2C8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3h15a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 4v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" />
+      </g>
+      <text x="55" y="249" font-size="14" fill="#E7F0F2">Consultation summary</text>
+      <path d="M24 275H246" stroke="#3A515A" />
+    </g>
+    <g id="Patients">
+      <text x="24" y="308" font-size="12" font-weight="650" letter-spacing="1.1" fill="#AEC2C8">PATIENTS</text>
+      <g transform="translate(24 325)">
+        <circle cx="13" cy="13" r="13" fill="#234C4D" />
+        <text x="13" y="17" font-size="10" font-weight="650" text-anchor="middle" fill="#79D0C6">AM</text>
+        <text x="38" y="18" font-size="14" font-weight="500" fill="#E7F0F2">Aarav Mehta</text>
+        <path d="m210 10 5 4-5 4" fill="none" stroke="#AEC2C8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g transform="translate(24 365)">
+        <circle cx="13" cy="13" r="13" fill="#293D63" />
+        <text x="13" y="17" font-size="10" font-weight="650" text-anchor="middle" fill="#ADC1FF">LR</text>
+        <text x="38" y="18" font-size="14" font-weight="500" fill="#E7F0F2">Leena Rao</text>
+        <path d="m210 10 5 4-5 4" fill="none" stroke="#AEC2C8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </g>
+    <g id="Account" transform="translate(20 820)">
+      <path d="M0 0H230" stroke="#3A515A" />
+      <circle cx="21" cy="37" r="19" fill="#79D0C6" />
+      <text x="21" y="42" font-size="13" font-weight="650" fill="#102B2C" text-anchor="middle">MS</text>
+      <text x="50" y="33" font-size="14" font-weight="650" fill="#E7F0F2">Dr. Mira Shah</text>
+      <text x="50" y="52" font-size="12" fill="#AEC2C8">Personal workspace</text>
+      <g transform="translate(207 28)" fill="#AEC2C8"><circle cx="2" cy="8" r="1.8" /><circle cx="9" cy="8" r="1.8" /><circle cx="16" cy="8" r="1.8" /></g>
+    </g>
+  </g>
+  <g id="Top-bar">
+    <text x="301" y="43" font-size="14" fill="#AEC2C8">Workspace</text>
+    <path d="m378 30 5 6-5 6" stroke="#AEC2C8" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="398" y="43" font-size="15" font-weight="600" fill="#E7F0F2">New chat</text>
+    <g id="Appearance-control" transform="translate(1375 17)">
+      <rect width="40" height="38" rx="10" fill="#1D3038" stroke="#3A515A" />
+      <g transform="translate(9 8)" stroke="#AEC2C8" fill="none" stroke-width="1.6" stroke-linecap="round">
+        <circle cx="11" cy="11" r="4" /><path d="M11 1v3m0 14v3M1 11h3m14 0h3M4 4l2 2m10 10 2 2M4 18l2-2M16 6l2-2" />
+      </g>
+    </g>
+    <g id="Context-indicator" transform="translate(1207 22)">
+      <rect width="150" height="28" rx="14" fill="#234C4D" />
+      <circle cx="15" cy="14" r="4" fill="#79D0C6" />
+      <text x="27" y="19" font-size="12" font-weight="600" fill="#79D0C6">General chat</text>
+    </g>
+  </g>
+  <g id="Welcome">
+    <g id="Workspace-mark" transform="translate(815 178)">
+      <rect width="64" height="64" rx="21" fill="url(#hero-tile)" stroke="#3A6463" />
+      <path d="M27 15h10v12h12v10H37v12H27V37H15V27h12z" fill="#79D0C6" />
+      <path d="M18 33h8l3-6 5 13 4-8h8" fill="none" stroke="#102B2C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="847" y="299" text-anchor="middle" font-size="36" font-weight="650" letter-spacing="-1.5" fill="#E7F0F2">What would you like to explore?</text>
+    <text x="847" y="333" text-anchor="middle" font-size="16" fill="#AEC2C8">Ask a question, review a document, or start a consultation.</text>
+  </g>
+  <g id="Message-composer" transform="translate(497 373)">
+    <rect x="0" y="3" width="700" height="151" rx="22" fill="#3A515A" opacity=".45" />
+    <rect width="700" height="150" rx="22" fill="#1D3038" stroke="#3A515A" stroke-width="1.5" />
+    <text x="22" y="39" font-size="16" fill="#AEC2C8">Ask a clinical question…</text>
+    <g id="Attach-control" transform="translate(21 94)">
+      <rect width="112" height="36" rx="10" fill="#263B43" />
+      <path d="M16 9v18m-9-9h18" stroke="#AEC2C8" stroke-width="1.7" stroke-linecap="round" />
+      <text x="35" y="23" font-size="13" font-weight="550" fill="#E7F0F2">Attach</text>
+    </g>
+    <g id="Microphone-control" transform="translate(143 94)">
+      <rect width="38" height="36" rx="10" fill="#263B43" />
+      <g transform="translate(9 6)" stroke="#AEC2C8" fill="none" stroke-width="1.7" stroke-linecap="round">
+        <rect x="7" y="2" width="6" height="13" rx="3" /><path d="M3 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8" />
+      </g>
+    </g>
+    <g id="Send-control" transform="translate(641 91)">
+      <rect width="40" height="40" rx="12" fill="#79D0C6" />
+      <path d="M20 29V11m-7 7 7-7 7 7" fill="none" stroke="#102B2C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+  <g id="Starting-points" transform="translate(497 565)">
+    <text x="0" y="0" font-size="13" font-weight="650" letter-spacing=".3" fill="#AEC2C8">Try a starting point</text>
+    <g id="Explore-topic" transform="translate(0 20)">
+      <rect width="700" height="56" rx="13" fill="#1D3038" stroke="#3A515A" />
+      <g transform="translate(16 11)">
+        <rect width="34" height="34" rx="10" fill="#234C4D" />
+        <g transform="translate(8 8)" fill="none" stroke="#79D0C6" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="5.5" /><path d="m11 11 6 6" /></g>
+      </g>
+      <text x="65" y="34" font-size="15" font-weight="550" fill="#E7F0F2">Explore a clinical topic</text>
+      <path d="m671 22 6 6-6 6" fill="none" stroke="#AEC2C8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="Review-document" transform="translate(0 86)">
+      <rect width="700" height="56" rx="13" fill="#1D3038" stroke="#3A515A" />
+      <g transform="translate(16 11)">
+        <rect width="34" height="34" rx="10" fill="#293D63" />
+        <g transform="translate(8 7)" fill="none" stroke="#ADC1FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h9l5 5v13H3zM12 2v5h5M6 11h8m-8 4h8" /></g>
+      </g>
+      <text x="65" y="34" font-size="15" font-weight="550" fill="#E7F0F2">Review a document</text>
+      <path d="m671 22 6 6-6 6" fill="none" stroke="#AEC2C8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="Follow-up-questions" transform="translate(0 152)">
+      <rect width="700" height="56" rx="13" fill="#1D3038" stroke="#3A515A" />
+      <g transform="translate(16 11)">
+        <rect width="34" height="34" rx="10" fill="#234C4D" />
+        <g transform="translate(8 8)" fill="none" stroke="#79D0C6" stroke-width="1.6" stroke-linecap="round"><path d="M5 4h12M5 10h12M5 16h9M1 4h1m-1 6h1m-1 6h1" /></g>
+      </g>
+      <text x="65" y="34" font-size="15" font-weight="550" fill="#E7F0F2">Draft follow-up questions</text>
+      <path d="m671 22 6 6-6 6" fill="none" stroke="#AEC2C8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+  <text id="Footer" x="847" y="869" text-anchor="middle" font-size="12" fill="#AEC2C8">Clinical workspace · Design preview</text>
+</svg>

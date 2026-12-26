@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E2F3EF"/><stop offset="1" stop-color="#C6E4DE"/></linearGradient>
+  </defs>
+  <g id="Background"><rect width="390" height="844" fill="#F7F9FA"/></g>
+  <g id="Mobile-header">
+    <rect width="390" height="64" fill="#FFFFFF"/>
+    <path d="M0 63.5H390" stroke="#D6E1E3"/>
+    <g transform="translate(16 14)">
+      <rect width="36" height="36" rx="10" fill="#F1F5F5"/>
+      <path d="M9 12h18M9 18h18M9 24h18" stroke="#506771" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <text x="64" y="28" font-size="12" font-weight="550" fill="#506771">Personal workspace</text>
+    <text x="64" y="47" font-size="16" font-weight="650" fill="#182C34">New chat</text>
+    <g transform="translate(338 14)">
+      <rect width="36" height="36" rx="10" fill="#F1F5F5"/>
+      <g transform="translate(8 8)" fill="none" stroke="#506771" stroke-width="1.6" stroke-linecap="round">
+        <circle cx="10" cy="10" r="4"/><path d="M10 1v3m0 12v3M1 10h3m12 0h3M4 4l2 2m8 8 2 2M4 16l2-2M14 6l2-2"/>
+      </g>
+    </g>
+  </g>
+  <g id="Welcome" text-anchor="middle">
+    <g transform="translate(167 104)">
+      <rect width="56" height="56" rx="18" fill="url(#mark)" stroke="#B9DCD4"/>
+      <path d="M23 13h10v10h10v10H33v10H23V33H13V23h10z" fill="#176A70"/>
+      <path d="M15 29h7l3-5 4 10 4-6h8" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="195" y="199" font-size="28" font-weight="650" letter-spacing="-.8" fill="#182C34">What would you like</text>
+    <text x="195" y="232" font-size="28" font-weight="650" letter-spacing="-.8" fill="#182C34">to explore?</text>
+    <text x="195" y="260" font-size="14" fill="#506771">Ask a question or review a document.</text>
+  </g>
+  <g id="Composer" transform="translate(16 287)">
+    <rect y="3" width="358" height="136" rx="18" fill="#D6E1E3" opacity=".5"/>
+    <rect width="358" height="136" rx="18" fill="#FFFFFF" stroke="#B9CECF" stroke-width="1.5"/>
+    <text x="16" y="32" font-size="16" fill="#506771">Ask a clinical question…</text>
+    <g transform="translate(16 83)">
+      <rect width="87" height="36" rx="10" fill="#F1F5F5"/>
+      <path d="M13 18h14m-7-7v14" stroke="#506771" stroke-width="1.7" stroke-linecap="round"/>
+      <text x="35" y="23" font-size="13" font-weight="550" fill="#182C34">Attach</text>
+    </g>
+    <g transform="translate(111 83)">
+      <rect width="36" height="36" rx="10" fill="#F1F5F5"/>
+      <g transform="translate(8 5)" fill="none" stroke="#506771" stroke-width="1.7" stroke-linecap="round">
+        <rect x="7" y="2" width="6" height="13" rx="3"/><path d="M3 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/>
+      </g>
+    </g>
+    <g transform="translate(302 81)">
+      <rect width="40" height="40" rx="12" fill="#176A70"/>
+      <path d="M20 29V11m-7 7 7-7 7 7" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g id="Starting-points" transform="translate(16 470)">
+    <text y="0" font-size="13" font-weight="650" fill="#506771">Try a starting point</text>
+    <g transform="translate(0 16)">
+      <rect width="358" height="54" rx="12" fill="#FFFFFF" stroke="#D6E1E3"/>
+      <rect x="12" y="10" width="34" height="34" rx="10" fill="#DBEEEB"/>
+      <g transform="translate(20 18)" fill="none" stroke="#176A70" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><path d="m11 11 6 6"/></g>
+      <text x="58" y="33" font-size="15" font-weight="550" fill="#182C34">Explore a clinical topic</text>
+      <path d="m334 21 5 6-5 6" fill="none" stroke="#506771" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(0 78)">
+      <rect width="358" height="54" rx="12" fill="#FFFFFF" stroke="#D6E1E3"/>
+      <rect x="12" y="10" width="34" height="34" rx="10" fill="#E8EDFA"/>
+      <g transform="translate(20 17)" fill="none" stroke="#4663A1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h9l5 5v13H3zM12 2v5h5M6 11h8m-8 4h8"/></g>
+      <text x="58" y="33" font-size="15" font-weight="550" fill="#182C34">Review a document</text>
+      <path d="m334 21 5 6-5 6" fill="none" stroke="#506771" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(0 140)">
+      <rect width="358" height="54" rx="12" fill="#FFFFFF" stroke="#D6E1E3"/>
+      <rect x="12" y="10" width="34" height="34" rx="10" fill="#DBEEEB"/>
+      <g transform="translate(20 18)" fill="none" stroke="#176A70" stroke-width="1.6" stroke-linecap="round"><path d="M5 4h12M5 10h12M5 16h9M1 4h1m-1 6h1m-1 6h1"/></g>
+      <text x="58" y="33" font-size="15" font-weight="550" fill="#182C34">Draft follow-up questions</text>
+      <path d="m334 21 5 6-5 6" fill="none" stroke="#506771" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <text id="Context-note" x="195" y="814" text-anchor="middle" font-size="12" fill="#506771">Clinical workspace · Design preview</text>
+</svg>
