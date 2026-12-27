@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, setSessionToken } from "./api";
 import type { ChatDetail, ChatSummary, DemoDoctor, Locale, Session, SourceReference, StartingPoint, Theme, UIConfig } from "./contracts";
-import { fallbackConfig } from "./fallback";
 import { Icon, type IconName } from "./Icon";
 import { SourceViewer } from "./SourceViewer";
+import { CaseReplyEditor } from "./CaseReplyEditor";
 import { isSendable, readPreference, resolveTheme, savePreference, validLocale, validTheme } from "./preferences";
 
 const starterIcons: Record<StartingPoint["id"], IconName> = {
@@ -29,15 +29,27 @@ export function App() {
   const [theme, setTheme] = useState<Theme>(() => validTheme(readPreference("clinical.theme")));
   const dark = useSystemDark();
   const [session, setSession] = useState<Session | null>(null);
-  const [config, setConfig] = useState<UIConfig>(() => fallbackConfig(locale));
+  const [config, setConfig] = useState<UIConfig | null>(null);
+  const [configFailed, setConfigFailed] = useState(false);
+  const [configRetry, setConfigRetry] = useState(0);
   const [sessionNotice, setSessionNotice] = useState<"expired" | "signout" | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    api.config(locale, controller.signal).then(setConfig).catch(() => {
-      if (!controller.signal.aborted) setConfig(fallbackConfig(locale));
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    setConfigFailed(false);
+    api.config(locale, controller.signal).then((next) => {
+      if (!controller.signal.aborted) setConfig(next);
+    }).catch(() => {
+      if (!controller.signal.aborted) {
+        setConfigFailed(true);
+        retryTimer = setTimeout(() => setConfigRetry((value) => value + 1), 3000);
+      }
     });
-    return () => controller.abort();
-  }, [locale]);
+    return () => { controller.abort(); clearTimeout(retryTimer); };
+  }, [locale, configRetry]);
+  useEffect(() => {
+    if (config) document.title = config.labels.app_name;
+  }, [config]);
   useEffect(() => {
     document.documentElement.dataset.theme = resolveTheme(theme, dark);
     document.documentElement.lang = locale;
@@ -60,13 +72,16 @@ export function App() {
     setSessionNotice(null);
     try { await revocation; } catch { setSessionNotice("signout"); }
   }
+  if (!config) return <main className="signin-page" aria-busy="true">
+    {configFailed ? <Icon name="close" size={24} /> : <progress aria-hidden="true" />}
+  </main>;
   if (!session) return <SignIn labels={config.labels} notice={sessionNotice}
     {...{ locale, setLocale, theme, setTheme, config }} onSignIn={(next) => {
     setSessionToken(next.access_token);
     setSessionNotice(null);
     setSession({ doctor: next.doctor, workspace: next.workspace });
   }} />;
-  return <Workspace {...{ locale, setLocale, theme, setTheme, session, signOut }} />;
+  return <Workspace initialConfig={config} {...{ locale, setLocale, theme, setTheme, session, signOut }} />;
 }
 
 function SignOutDialog({ labels, cancel, confirm }: {
@@ -164,12 +179,12 @@ function SignIn({ labels, notice, locale, setLocale, theme, setTheme, config, on
   </main>;
 }
 
-function Workspace({ locale, setLocale, theme, setTheme, session, signOut }: {
+function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initialConfig }: {
   locale: Locale; setLocale: (value: Locale) => void;
   theme: Theme; setTheme: (value: Theme) => void;
-  session: Session; signOut: () => Promise<void>;
+  session: Session; signOut: () => Promise<void>; initialConfig: UIConfig;
 }) {
-  const [config, setConfig] = useState<UIConfig>(() => fallbackConfig(locale));
+  const [config, setConfig] = useState(initialConfig);
   const [online, setOnline] = useState(false);
   const [retry, setRetry] = useState(0);
   const [chats, setChats] = useState<ChatSummary[]>([]);
@@ -204,7 +219,6 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut }: {
       })
       .catch(() => {
         if (controller.signal.aborted) return;
-        setConfig(fallbackConfig(locale));
         setOnline(false);
         setError(true);
       });
@@ -281,6 +295,23 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut }: {
         setError(true);
         setDraft(value);
       }
+    } finally {
+      if (token === operation.current) setBusy(false);
+    }
+  }
+
+  async function reviseCaseReply(answerId: string, customAnswer?: string) {
+    if (!chat || busy || !online) return;
+    const token = ++operation.current;
+    setBusy(true);
+    setError(false);
+    try {
+      const next = await api.reviseCaseReply(chat.id, answerId, customAnswer, locale);
+      if (token !== operation.current) return;
+      setChat(next);
+      setChats((old) => [next, ...old.filter((item) => item.id !== next.id)]);
+    } catch {
+      if (token === operation.current) setError(true);
     } finally {
       if (token === operation.current) setBusy(false);
     }
@@ -428,11 +459,15 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut }: {
                   {message.role === "assistant" && index === chat.messages.length - 1 &&
                     Boolean(message.suggested_questions?.length) &&
                     <div className="suggested-questions">
-                      {message.suggested_questions?.slice(0, 3).map((question) =>
+                      {message.suggested_questions?.map((question) =>
                         <button key={question} disabled={busy} onClick={() => void send(question)}>
                           <span>{question}</span><Icon name="send" size={16} />
                         </button>)}
                     </div>}
+                  {message.role === "assistant" && index === chat.messages.length - 1 && message.case_reply &&
+                    <CaseReplyEditor key={`${message.id}-${message.case_reply.selected_id}`}
+                      reply={message.case_reply} labels={labels} busy={busy}
+                      apply={(answerId, custom) => void reviseCaseReply(answerId, custom)} />}
                 </article>)}
               </div>
             </div>

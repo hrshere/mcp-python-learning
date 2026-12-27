@@ -51,6 +51,10 @@ export const api = {
     request<ChatDetail>(`/chats/${encodeURIComponent(id)}`, { signal }),
   create: (first_message: string, locale: Locale) =>
     request<ChatDetail>("/chats", { method: "POST", body: JSON.stringify({ first_message, locale }) }),
+  reviseCaseReply: (id: string, answer_id: string, custom_answer?: string, locale?: Locale) =>
+    request<ChatDetail>(`/chats/${encodeURIComponent(id)}/case-reply${locale ? `?locale=${encodeURIComponent(locale)}` : ""}`, {
+      method: "POST", body: JSON.stringify({ answer_id, custom_answer }),
+    }),
   send: (id: string, text: string, locale: Locale) =>
     request<ChatDetail>(`/chats/${encodeURIComponent(id)}/messages`, {
       method: "POST", body: JSON.stringify({ text, locale }),

@@ -68,6 +68,10 @@ export interface UILabels {
   signout_confirm_message: string;
   signout_confirm_action: string;
   session_expired: string;
+  case_custom_answer: string;
+  case_change_answer: string;
+  case_answer_label: string;
+  case_apply_answer: string;
 }
 
 export interface DemoDoctor { id: string; display_name: string }
@@ -115,6 +119,7 @@ export interface ChatMessage {
   is_mock: boolean;
   suggested_questions?: string[];
   sources: SourceReference[];
+  case_reply?: { question_id: string; selected_id: string; options: { id: string; label: string }[] } | null;
 }
 
 export interface SourceReference {
