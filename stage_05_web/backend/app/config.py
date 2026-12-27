@@ -14,6 +14,20 @@ class Translation(BaseModel):
     starting_points: list[StartingPoint]
     mock_reply: str
     suggested_questions: list[str] = Field(max_length=3)
+    case_copy: "CaseCopy"
+
+
+class CaseCopy(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    intro: str
+    patient_prefix: str
+    next_prompt: str
+    assessment_prefix: str
+    unmatched: str
+    finished: str
+
+
+Translation.model_rebuild()
 
 
 class Catalog(BaseModel):

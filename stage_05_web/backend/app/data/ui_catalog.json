@@ -16,7 +16,8 @@
     "patient_linking": false,
     "source_viewer": true,
     "theme_switcher": true,
-    "language_switcher": true
+    "language_switcher": true,
+    "case_simulation": true
   },
   "translations": {
     "en": {
@@ -76,7 +77,19 @@
         "sign_out_error": "The server could not confirm sign out. Your local session has been cleared.",
         "signout_confirm_title": "Sign out of this workspace?",
         "signout_confirm_message": "Your local session will be cleared. Sign in again to return to your workspace.",
-        "signout_confirm_action": "Sign out"
+        "signout_confirm_action": "Sign out",
+        "case_custom_answer": "Enter a fictional answer",
+        "case_change_answer": "Change simulated answer",
+        "case_answer_label": "Simulated patient answer",
+        "case_apply_answer": "Apply answer"
+      },
+      "case_copy": {
+        "intro": "Fictional teaching case. Choose a follow-up question to see the simulated patient response. Case content is in English and requires clinician review.",
+        "patient_prefix": "Simulated patient:",
+        "next_prompt": "Choose the next follow-up question.",
+        "assessment_prefix": "Simulated assessment:",
+        "unmatched": "This question is outside the available case simulation. Choose one of the suggested questions to continue.",
+        "finished": "This case simulation has concluded. Start a new chat to begin another case."
       },
       "mock_reply": "This is a mock reply for workspace preview. Live AI is not connected.",
       "suggested_questions": [
@@ -87,7 +100,7 @@
       "starting_points": [
         {"id": "explore_topic", "label": "Explore a clinical topic", "prompt": "Help me explore [clinical topic].", "action": "prefill"},
         {"id": "review_document", "label": "Review a document", "prompt": "Review this document.", "action": "select_file"},
-        {"id": "draft_followups", "label": "Draft follow-up questions", "prompt": "Suggest follow-up questions for [patient complaint].", "action": "prefill"}
+        {"id": "draft_followups", "label": "Draft follow-up questions", "prompt": "Suggest follow-up questions for this complaint: I am experiencing pain in my left hand.", "action": "prefill"}
       ]
     },
     "hi": {
@@ -147,7 +160,19 @@
         "sign_out_error": "सर्वर साइन आउट की पुष्टि नहीं कर सका। आपका स्थानीय सत्र साफ़ कर दिया गया है।",
         "signout_confirm_title": "इस वर्कस्पेस से साइन आउट करें?",
         "signout_confirm_message": "आपका स्थानीय सत्र साफ़ कर दिया जाएगा। वर्कस्पेस में लौटने के लिए फिर साइन इन करें।",
-        "signout_confirm_action": "साइन आउट करें"
+        "signout_confirm_action": "साइन आउट करें",
+        "case_custom_answer": "काल्पनिक उत्तर लिखें",
+        "case_change_answer": "सिमुलेट किया गया उत्तर बदलें",
+        "case_answer_label": "काल्पनिक मरीज़ का उत्तर",
+        "case_apply_answer": "उत्तर लागू करें"
+      },
+      "case_copy": {
+        "intro": "काल्पनिक शिक्षण केस। मरीज़ का काल्पनिक उत्तर देखने के लिए अगला सवाल चुनें। केस अंग्रेज़ी में है और चिकित्सक की समीक्षा आवश्यक है।",
+        "patient_prefix": "काल्पनिक मरीज़:",
+        "next_prompt": "अगला सवाल चुनें।",
+        "assessment_prefix": "काल्पनिक आकलन:",
+        "unmatched": "यह सवाल इस केस सिमुलेशन में उपलब्ध नहीं है। आगे बढ़ने के लिए सुझाया गया सवाल चुनें।",
+        "finished": "इस केस का सिमुलेशन समाप्त हो गया है। दूसरा केस शुरू करने के लिए नई चैट खोलें।"
       },
       "mock_reply": "यह वर्कस्पेस के पूर्वावलोकन के लिए नमूना जवाब है। लाइव AI जुड़ा नहीं है।",
       "suggested_questions": [
@@ -158,7 +183,7 @@
       "starting_points": [
         {"id": "explore_topic", "label": "क्लिनिकल विषय समझें", "prompt": "मुझे [क्लिनिकल विषय] समझने में मदद करें।", "action": "prefill"},
         {"id": "review_document", "label": "दस्तावेज़ की समीक्षा करें", "prompt": "इस दस्तावेज़ की समीक्षा करें।", "action": "select_file"},
-        {"id": "draft_followups", "label": "अगले सवाल तैयार करें", "prompt": "[मरीज़ की शिकायत] के लिए अगले सवाल सुझाएँ।", "action": "prefill"}
+        {"id": "draft_followups", "label": "अगले सवाल तैयार करें", "prompt": "इस शिकायत के लिए अगले सवाल सुझाएँ: I am experiencing pain in my left hand.", "action": "prefill"}
       ]
     }
   }

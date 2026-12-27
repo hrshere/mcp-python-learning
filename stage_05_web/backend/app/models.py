@@ -6,6 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from .case_simulation import AnswerOption, CaseState
+
 
 class Contract(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -30,6 +32,7 @@ class FeatureFlags(Contract):
     source_viewer: bool
     theme_switcher: bool
     language_switcher: bool
+    case_simulation: bool = True
 
 
 class LocaleOption(Contract):
@@ -94,6 +97,10 @@ class UILabels(Contract):
     signout_confirm_title: str
     signout_confirm_message: str
     signout_confirm_action: str
+    case_custom_answer: str
+    case_change_answer: str
+    case_answer_label: str
+    case_apply_answer: str
 
 
 class StartingPoint(Contract):
@@ -176,8 +183,23 @@ class ChatMessage(Contract):
     text: str
     created_at: datetime
     is_mock: bool
-    suggested_questions: list[str] = Field(default_factory=list, max_length=3)
+    suggested_questions: list[str] = Field(default_factory=list, max_length=5)
     sources: list[SourceReference] = Field(default_factory=list)
+    case_reply: "CaseReply | None" = None
+
+
+class CaseReply(Contract):
+    question_id: str
+    selected_id: str
+    options: list[AnswerOption]
+
+
+ChatMessage.model_rebuild()
+
+
+class CaseReplyRequest(Contract):
+    answer_id: str = Field(min_length=1, max_length=100)
+    custom_answer: str | None = Field(default=None, min_length=1, max_length=2000)
 
 
 class ChatSummary(Contract):
@@ -190,6 +212,7 @@ class ChatSummary(Contract):
 
 class ChatDetail(ChatSummary):
     messages: list[ChatMessage]
+    simulation: CaseState | None = None
 
 
 class ChatList(Contract):

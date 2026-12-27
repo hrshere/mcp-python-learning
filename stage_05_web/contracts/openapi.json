@@ -1,6 +1,293 @@
 {
   "components": {
     "schemas": {
+      "AnswerOption": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "AnswerOption",
+        "type": "object"
+      },
+      "CaseAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "clinical_summary": {
+            "$ref": "#/components/schemas/ClinicalSummary"
+          },
+          "considerations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Considerations",
+            "type": "array"
+          },
+          "disposition": {
+            "enum": [
+              "emergency",
+              "urgent_review",
+              "clinician_review"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "doctor_confirmation_required": {
+            "const": true,
+            "default": true,
+            "title": "Doctor Confirmation Required",
+            "type": "boolean"
+          },
+          "possible_diagnoses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Possible Diagnoses",
+            "type": "array"
+          },
+          "provisional_assessment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provisional Assessment"
+          },
+          "recommendation": {
+            "default": "A clinician should review the reported findings.",
+            "title": "Recommendation",
+            "type": "string"
+          },
+          "reported_findings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reported Findings",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "urgency": {
+            "default": "undetermined",
+            "enum": [
+              "low",
+              "urgent",
+              "emergency",
+              "undetermined"
+            ],
+            "title": "Urgency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disposition",
+          "summary"
+        ],
+        "title": "CaseAssessment",
+        "type": "object"
+      },
+      "CaseQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "priority": {
+            "enum": [
+              "critical",
+              "routine"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "priority",
+          "options"
+        ],
+        "title": "CaseQuestion",
+        "type": "object"
+      },
+      "CaseReply": {
+        "additionalProperties": false,
+        "properties": {
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          },
+          "selected_id": {
+            "title": "Selected Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "selected_id",
+          "options"
+        ],
+        "title": "CaseReply",
+        "type": "object"
+      },
+      "CaseReplyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "custom_answer": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custom Answer"
+          }
+        },
+        "required": [
+          "answer_id"
+        ],
+        "title": "CaseReplyRequest",
+        "type": "object"
+      },
+      "CaseState": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "case_id": {
+            "const": "left-hand-pain",
+            "default": "left-hand-pain",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/CaseTurn"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "language": {
+            "const": "en",
+            "default": "en",
+            "title": "Language",
+            "type": "string"
+          },
+          "patient_input": {
+            "title": "Patient Input",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/CaseQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "concluded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "patient_input",
+          "status",
+          "questions",
+          "history"
+        ],
+        "title": "CaseState",
+        "type": "object"
+      },
+      "CaseTurn": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "answer_id": {
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "question",
+          "answer_id",
+          "answer"
+        ],
+        "title": "CaseTurn",
+        "type": "object"
+      },
       "ChatDetail": {
         "additionalProperties": false,
         "properties": {
@@ -25,6 +312,16 @@
             },
             "title": "Messages",
             "type": "array"
+          },
+          "simulation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseState"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "title": {
             "title": "Title",
@@ -67,6 +364,16 @@
       "ChatMessage": {
         "additionalProperties": false,
         "properties": {
+          "case_reply": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseReply"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -100,7 +407,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 3,
+            "maxItems": 5,
             "title": "Suggested Questions",
             "type": "array"
           },
@@ -155,6 +462,99 @@
           "updated_at"
         ],
         "title": "ChatSummary",
+        "type": "object"
+      },
+      "ClinicalSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "aggravating_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aggravating Factor"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration"
+          },
+          "functional_limitation": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Functional Limitation"
+          },
+          "relieving_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relieving Factor"
+          },
+          "reported_red_flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reported Red Flags",
+            "type": "array"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "symptom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symptom"
+          },
+          "trigger": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger"
+          }
+        },
+        "title": "ClinicalSummary",
         "type": "object"
       },
       "CreateChatRequest": {
@@ -328,6 +728,11 @@
         "properties": {
           "attachments": {
             "title": "Attachments",
+            "type": "boolean"
+          },
+          "case_simulation": {
+            "default": true,
+            "title": "Case Simulation",
             "type": "boolean"
           },
           "dictation": {
@@ -671,6 +1076,22 @@
             "title": "Cancel",
             "type": "string"
           },
+          "case_answer_label": {
+            "title": "Case Answer Label",
+            "type": "string"
+          },
+          "case_apply_answer": {
+            "title": "Case Apply Answer",
+            "type": "string"
+          },
+          "case_change_answer": {
+            "title": "Case Change Answer",
+            "type": "string"
+          },
+          "case_custom_answer": {
+            "title": "Case Custom Answer",
+            "type": "string"
+          },
           "choose_doctor": {
             "title": "Choose Doctor",
             "type": "string"
@@ -932,7 +1353,11 @@
           "sign_out_error",
           "signout_confirm_title",
           "signout_confirm_message",
-          "signout_confirm_action"
+          "signout_confirm_action",
+          "case_custom_answer",
+          "case_change_answer",
+          "case_answer_label",
+          "case_apply_answer"
         ],
         "title": "UILabels",
         "type": "object"
@@ -1246,6 +1671,107 @@
           }
         ],
         "summary": "Get Chat"
+      }
+    },
+    "/api/v1/chats/{chat_id}/case-reply": {
+      "post": {
+        "operationId": "revise_case_reply_api_v1_chats__chat_id__case_reply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Chat Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Locale"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseReplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "DemoBearer": []
+          }
+        ],
+        "summary": "Revise Case Reply"
       }
     },
     "/api/v1/chats/{chat_id}/messages": {

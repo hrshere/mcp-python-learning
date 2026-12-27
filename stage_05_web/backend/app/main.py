@@ -11,11 +11,13 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .case_simulation import matches_case
 from .config import load_catalog, resolve_locale, translation_for, ui_config
 from .identity import ActiveSession, DemoSessions
 from .models import (
     ChatDetail,
     ChatList,
+    CaseReplyRequest,
     CreateChatRequest,
     DemoSessionRequest,
     DemoSessionResponse,
@@ -164,6 +166,8 @@ def get_source_document(source_id: str, locale: str | None = None) -> SourceDocu
 @app.post("/api/v1/chats", response_model=ChatDetail, status_code=201)
 def create_chat(request: CreateChatRequest, session: Session) -> ChatDetail:
     translation = translation_for(catalog, request.locale)
+    if catalog.features.case_simulation and matches_case(request.first_message):
+        return chats.create_case_conversation(session.context.workspace.id, request.first_message, translation.case_copy)
     return chats.create(
         session.context.workspace.id, request.first_message, translation.mock_reply, translation.suggested_questions,
         preview_sources(request.locale),
@@ -178,13 +182,39 @@ def get_chat(chat_id: UUID, session: Session) -> ChatDetail:
     return chat
 
 
+@app.post("/api/v1/chats/{chat_id}/case-reply", response_model=ChatDetail)
+def revise_case_reply(chat_id: UUID, request: CaseReplyRequest, session: Session,
+                      locale: str | None = None) -> ChatDetail:
+    if not catalog.features.case_simulation:
+        raise HTTPException(status_code=404)
+    try:
+        chat = chats.revise_case_reply(session.context.workspace.id, chat_id, request,
+                                       translation_for(catalog, locale).case_copy)
+    except ValueError as exc:
+        return error_response(422, "invalid_case_answer", str(exc))
+    if chat is None:
+        raise HTTPException(status_code=404)
+    return chat
+
+
 @app.post("/api/v1/chats/{chat_id}/messages", response_model=ChatDetail)
 def send_message(chat_id: UUID, request: SendMessageRequest, session: Session) -> ChatDetail:
     translation = translation_for(catalog, request.locale)
-    chat = chats.append(
-        session.context.workspace.id, chat_id, request.text, translation.mock_reply, translation.suggested_questions,
-        preview_sources(request.locale),
-    )
+    current = chats.get(session.context.workspace.id, chat_id)
+    if current is None:
+        raise HTTPException(status_code=404)
+    try:
+        if current.simulation and catalog.features.case_simulation:
+            chat = chats.append_case_conversation(session.context.workspace.id, chat_id, request.text, translation.case_copy)
+        elif catalog.features.case_simulation and matches_case(request.text):
+            chat = chats.begin_case_conversation(session.context.workspace.id, chat_id, request.text, translation.case_copy)
+        else:
+            chat = chats.append(
+                session.context.workspace.id, chat_id, request.text, translation.mock_reply, translation.suggested_questions,
+                preview_sources(request.locale),
+            )
+    except ValueError as exc:
+        return error_response(409, "case_answer_required", str(exc))
     if chat is None:
         raise HTTPException(status_code=404)
     return chat
