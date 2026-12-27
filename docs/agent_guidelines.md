@@ -16,6 +16,15 @@ handoff. The coordinator checks the resulting diff and test results. Do not
 attribute changes to a backend, web, mobile, AI, design or testing agent without
 evidence of its work. Mark unknown attribution as unknown.
 
+When the user requests delegated orchestration, the coordinator must dispatch
+each applicable implementation and independent testing workstream to an actual
+agent before implementing it. Record the assignment, returned handoff and
+verification in the task log. If delegation is unavailable or a role has no
+applicable work, report that explicitly before proceeding. Do not silently
+replace assigned agents with coordinator work. Before requesting manual review,
+check the diff against the requested behavior and the client/server ownership
+boundary, then run the integrated checks.
+
 ## Design
 
 Own visual review, screen behavior, design tokens and the Figma handoff. Record

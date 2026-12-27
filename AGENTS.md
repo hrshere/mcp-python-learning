@@ -21,6 +21,13 @@ Follow the relevant component guide in [agent guidelines](docs/agent_guidelines.
 - Attribute completed changes to the actual executor in the handoff. Verify
   the diff and checks before reporting completion. If attribution is unknown,
   say so. Role labels alone do not establish who made a change.
+- For every delegated task, include the applicable section of
+  [agent guidelines](docs/agent_guidelines.md) in the assignment. Require the
+  executor to read it and return the documented handoff. Record the actual
+  assignment and result in the task's handoff log before requesting user review.
+- When the user requests orchestration, do not replace applicable agents with
+  coordinator implementation without reporting the limitation first. Check the
+  requested user flow and server/client data boundary in the integrated diff.
 
 ## Current boundaries
 

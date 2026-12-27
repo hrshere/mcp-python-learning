@@ -103,6 +103,18 @@ The precise affected layers and responsive behavior need verification.
 
 ## Review workflow
 
+### Screen 02 · Fictional case chat review
+
+- Keep the existing composer and scrolling conversation. Do not introduce a
+  separate case-start button or simulator screen.
+- The fictional case may show five server-supplied follow-up suggestions.
+  Selecting one sends it as an ordinary chat message.
+- Mark the case as fictional. Offer a compact, expandable control to change the
+  latest simulated patient answer and explore a different branch. Ordinary
+  chats must not invent patient responses.
+- The current Figma frames do not show the five-suggestion and answer-editing
+  states yet. These visual updates remain pending.
+
 Continue with one screen at a time. Record accepted behavior, requested
 changes and open questions here immediately. After a Figma update, verify
 the affected frame and mark the corresponding entry as applied. Keep
