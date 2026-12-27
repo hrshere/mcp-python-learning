@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./api";
 import { App } from "./App";
-import { fallbackConfig } from "./fallback";
+import { serverConfig } from "./testConfig";
 
 vi.mock("./api", async (importOriginal) => ({
   ...await importOriginal<typeof import("./api")>(),
@@ -35,7 +35,7 @@ beforeEach(() => {
     matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn(),
   })));
   vi.mocked(api.config).mockImplementation(async (locale) => {
-    const config = fallbackConfig(locale);
+    const config = serverConfig(locale);
     return { ...config, features: { ...config.features, new_chat: true, starting_points: true } };
   });
   vi.mocked(api.doctors).mockResolvedValue({ items: doctors });

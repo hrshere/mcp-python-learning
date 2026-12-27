@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fallbackConfig } from "./fallback";
+import { serverConfig } from "./testConfig";
 import { isSendable, resolveTheme, validLocale, validTheme } from "./preferences";
 
 describe("workspace preferences", () => {
@@ -25,12 +25,12 @@ describe("workspace preferences", () => {
     expect(isSendable("x".repeat(8001))).toBe(false);
   });
 
-  it("keeps offline configuration localized and disables unavailable actions", () => {
-    const english = fallbackConfig("en");
-    const hindi = fallbackConfig("hi");
+  it("provides localized server labels and configurable features", () => {
+    const english = serverConfig("en");
+    const hindi = serverConfig("hi");
     expect(hindi.labels.heading).not.toBe(english.labels.heading);
-    expect(english.features.new_chat).toBe(false);
-    expect(english.features.starting_points).toBe(false);
+    expect(english.features.new_chat).toBe(true);
+    expect(english.features.starting_points).toBe(true);
     expect(english.features.live_voice).toBe(false);
     expect(english.features.theme_switcher).toBe(true);
   });

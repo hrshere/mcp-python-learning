@@ -59,8 +59,9 @@ class WorkspaceTests(unittest.TestCase):
             "is_mock": True,
         }
         self.assertEqual(ChatMessage(**payload).suggested_questions, [])
+        self.assertEqual(len(ChatMessage(**payload, suggested_questions=["1", "2", "3", "4", "5"]).suggested_questions), 5)
         with self.assertRaises(ValidationError):
-            ChatMessage(**payload, suggested_questions=["one", "two", "three", "four"])
+            ChatMessage(**payload, suggested_questions=["1", "2", "3", "4", "5", "6"])
         with self.assertRaises(ValidationError):
             CreateChatRequest(first_message="  ")
 

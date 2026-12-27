@@ -1,0 +1,198 @@
+[
+  {
+    "step": 1,
+    "patient_input": "I am experiencing pain in my left hand.",
+    "follow_up_questions": [
+      {
+        "id": "q1",
+        "question": "Are you experiencing chest discomfort, breathlessness, sweating or dizziness?",
+        "priority": "critical"
+      },
+      {
+        "id": "q2",
+        "question": "Where exactly in your left hand are you experiencing pain?"
+      },
+      {
+        "id": "q3",
+        "question": "When did the pain start?"
+      },
+      {
+        "id": "q4",
+        "question": "Are you experiencing sudden numbness or weakness, or has your hand become cold or discoloured?",
+        "priority": "critical"
+      },
+      {
+        "id": "q5",
+        "question": "Have you recently injured your hand?"
+      }
+    ],
+    "doctor_selected_question": "q1",
+    "assumed_patient_response": "No, I am not experiencing any of those symptoms.",
+    "status": "continue"
+  },
+  {
+    "step": 2,
+    "follow_up_questions": [
+      {
+        "id": "q6",
+        "question": "Have you developed sudden weakness, numbness, difficulty speaking or unusual coldness or discoloration of your hand?",
+        "priority": "critical"
+      },
+      {
+        "id": "q7",
+        "question": "Is the pain limited to your hand or does it extend towards your shoulder?"
+      },
+      {
+        "id": "q8",
+        "question": "Is the pain continuous or intermittent?"
+      },
+      {
+        "id": "q9",
+        "question": "Does physical exertion bring on the pain?"
+      },
+      {
+        "id": "q10",
+        "question": "Have you experienced similar pain previously?"
+      }
+    ],
+    "doctor_selected_question": "q6",
+    "assumed_patient_response": "No, none of those symptoms.",
+    "status": "continue"
+  },
+  {
+    "step": 3,
+    "follow_up_questions": [
+      {
+        "id": "q11",
+        "question": "Is the pain in your fingers, palm, wrist, forearm or upper arm?"
+      },
+      {
+        "id": "q12",
+        "question": "How would you describe the pain: sharp, dull, burning or aching?"
+      },
+      {
+        "id": "q13",
+        "question": "Does moving your hand make the pain worse?"
+      },
+      {
+        "id": "q14",
+        "question": "Have you noticed any swelling or redness?"
+      },
+      {
+        "id": "q15",
+        "question": "How severe is the pain on a scale of 1 to 10?"
+      }
+    ],
+    "doctor_selected_question": "q11",
+    "assumed_patient_response": "The pain is mainly around my left wrist.",
+    "status": "continue"
+  },
+  {
+    "step": 4,
+    "follow_up_questions": [
+      {
+        "id": "q16",
+        "question": "When did the wrist pain start, and what were you doing at the time?"
+      },
+      {
+        "id": "q17",
+        "question": "Does bending your wrist increase the pain?"
+      },
+      {
+        "id": "q18",
+        "question": "Does the pain increase when gripping objects?"
+      },
+      {
+        "id": "q19",
+        "question": "Do you perform repetitive activities involving your wrist?"
+      },
+      {
+        "id": "q20",
+        "question": "Have you recently fallen or directly injured your wrist?"
+      }
+    ],
+    "doctor_selected_question": "q16",
+    "assumed_patient_response": "It started yesterday after lifting heavy boxes. I did not fall or directly injure my wrist.",
+    "status": "continue"
+  },
+  {
+    "step": 5,
+    "follow_up_questions": [
+      {
+        "id": "q21",
+        "question": "How severe is the pain, and does wrist movement make it worse?"
+      },
+      {
+        "id": "q22",
+        "question": "Does the pain improve when you rest your wrist?"
+      },
+      {
+        "id": "q23",
+        "question": "Can you hold objects normally?"
+      },
+      {
+        "id": "q24",
+        "question": "Have you noticed bruising around your wrist?"
+      },
+      {
+        "id": "q25",
+        "question": "Does your wrist feel stiff?"
+      }
+    ],
+    "doctor_selected_question": "q21",
+    "assumed_patient_response": "The pain is 3 out of 10 and increases when I bend my wrist. It improves with rest.",
+    "status": "continue"
+  },
+  {
+    "step": 6,
+    "follow_up_questions": [
+      {
+        "id": "q26",
+        "question": "Do you have swelling, redness, warmth or fever?"
+      },
+      {
+        "id": "q27",
+        "question": "Are you able to move your wrist and grip objects normally?"
+      },
+      {
+        "id": "q28",
+        "question": "Has the pain become worse since yesterday?"
+      },
+      {
+        "id": "q29",
+        "question": "Have you had any previous wrist injuries?"
+      },
+      {
+        "id": "q30",
+        "question": "Do you have any existing joint or bone conditions?"
+      }
+    ],
+    "doctor_selected_question": "q27",
+    "assumed_patient_response": "Yes, I can move my wrist and hold objects. There is no swelling, redness or fever, and the pain is not worsening.",
+    "status": "assessment_ready"
+  },
+  {
+    "step": 7,
+    "status": "concluded",
+    "clinical_summary": {
+      "symptom": "Left wrist pain",
+      "duration": "1 day",
+      "severity": 3,
+      "trigger": "Lifting heavy boxes",
+      "aggravating_factor": "Wrist movement",
+      "relieving_factor": "Rest",
+      "functional_limitation": false,
+      "reported_red_flags": []
+    },
+    "possible_diagnoses": [
+      "Wrist muscle or tendon strain",
+      "Mild soft tissue injury",
+      "Tendon irritation"
+    ],
+    "provisional_assessment": "Suspected musculoskeletal wrist strain",
+    "urgency": "low",
+    "recommendation": "Avoid aggravating activities and seek medical evaluation if symptoms persist or worsen.",
+    "doctor_confirmation_required": true,
+    "follow_up_questions": []
+  }
+]

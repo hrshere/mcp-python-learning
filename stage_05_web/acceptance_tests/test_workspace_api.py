@@ -71,7 +71,7 @@ class WorkspaceAPIAcceptance(unittest.TestCase):
         self.assertIn("locale", models["UIConfig"]["required"])
         suggestions = models["ChatMessage"]["properties"]["suggested_questions"]
         self.assertEqual(suggestions["type"], "array")
-        self.assertEqual(suggestions["maxItems"], 3)
+        self.assertEqual(suggestions["maxItems"], 5)
         self.assertEqual(suggestions["items"]["type"], "string")
 
     def test_create_and_continue_general_chat(self):

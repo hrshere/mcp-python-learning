@@ -5,18 +5,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./api";
 import { App } from "./App";
 import type { ChatDetail, Locale, UIConfig } from "./contracts";
-import { fallbackConfig } from "./fallback";
+import { serverConfig } from "./testConfig";
 
 vi.mock("./api", async (importOriginal) => ({
   ...await importOriginal<typeof import("./api")>(),
   api: {
     config: vi.fn(), chats: vi.fn(), chat: vi.fn(), create: vi.fn(), send: vi.fn(), source: vi.fn(),
     doctors: vi.fn(), signIn: vi.fn(), signOut: vi.fn(), session: vi.fn(),
+    reviseCaseReply: vi.fn(),
   },
 }));
 
 function config(locale: Locale): UIConfig {
-  const value = fallbackConfig(locale);
+  const value = serverConfig(locale);
   return {
     ...value,
     features: { ...value.features, new_chat: true, starting_points: true, source_viewer: true },
@@ -93,6 +94,89 @@ afterEach(() => {
 });
 
 describe("workspace interactions", () => {
+  it("requires server configuration and retries when it is unavailable", async () => {
+    vi.mocked(api.config).mockRejectedValueOnce(new Error("offline"));
+    render(<App />);
+    await waitFor(() => expect(api.config).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId("message-input")).toBeNull();
+    expect(await screen.findByRole("combobox", { name: "Choose a demo doctor" }, { timeout: 5000 })).toBeTruthy();
+    expect(api.config).toHaveBeenCalledTimes(2);
+  }, 7000);
+
+  it("uses an editable server starter and sends server-provided follow-ups in the normal chat", async () => {
+    const questions = ["First question?", "Second question?", "Third question?", "Fourth question?", "Fifth question?"];
+    const starter = config("en").starting_points.find((item) => item.id === "draft_followups")!;
+    const first = { ...chat, messages: [
+      { ...chat.messages[0], text: starter.prompt },
+      { ...chat.messages[1], text: "Server opening", suggested_questions: questions },
+    ] };
+    vi.mocked(api.create).mockResolvedValue(first);
+    vi.mocked(api.send).mockResolvedValue({ ...first, messages: [
+      ...first.messages,
+      { ...chat.messages[0], id: "d2", text: questions[4] },
+      { ...chat.messages[1], id: "a2", text: "Server-selected patient response", suggested_questions: ["Next question?"] },
+    ] });
+    await renderWorkspace();
+    const user = userEvent.setup();
+    const button = await screen.findByTestId("starting-point-draft_followups");
+    await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+    expect(screen.queryByRole("button", { name: /start fictional/i })).toBeNull();
+    await user.click(button);
+    expect((screen.getByTestId("message-input") as HTMLTextAreaElement).value).toBe(starter.prompt);
+    expect(api.create).not.toHaveBeenCalled();
+    await user.click(screen.getByTestId("send-message"));
+    await screen.findByText("Server opening");
+    for (const question of questions) expect(screen.getByRole("button", { name: question })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: questions[4] }));
+    expect(await screen.findByText("Server-selected patient response")).toBeTruthy();
+    expect(api.send).toHaveBeenCalledWith(chat.id, questions[4], "en");
+    expect(screen.getByRole("button", { name: "Next question?" })).toBeTruthy();
+  });
+
+  it("revises the last simulated answer using server-provided choices", async () => {
+    const reply = { question_id: "q1", selected_id: "no", options: [
+      { id: "no", label: "No symptoms" }, { id: "yes", label: "Symptoms present" },
+      { id: "custom", label: "Another answer" },
+    ] };
+    const first = { ...chat, messages: [chat.messages[0], { ...chat.messages[1], case_reply: reply }] };
+    vi.mocked(api.create).mockResolvedValue(first);
+    vi.mocked(api.reviseCaseReply).mockResolvedValue({ ...first, messages: [
+      first.messages[0], { ...first.messages[1], text: "Updated server assessment", suggested_questions: [],
+        case_reply: { ...reply, selected_id: "yes" } },
+    ] });
+    const user = userEvent.setup();
+    await renderWorkspace();
+    await user.type(screen.getByTestId("message-input"), "A fictional question");
+    await user.click(screen.getByTestId("send-message"));
+    await screen.findByText("A mock reply");
+    await user.click(screen.getByText("Change simulated answer"));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Simulated patient answer" }), "yes");
+    await user.click(screen.getByRole("button", { name: "Apply answer" }));
+    expect(await screen.findByText("Updated server assessment")).toBeTruthy();
+    expect(api.reviseCaseReply).toHaveBeenCalledWith(chat.id, "yes", undefined, "en");
+  });
+
+  it("requires text for a custom simulated answer", async () => {
+    const first = { ...chat, messages: [chat.messages[0], { ...chat.messages[1], case_reply: {
+      question_id: "q1", selected_id: "no", options: [
+        { id: "no", label: "No" }, { id: "custom", label: "Another answer" },
+      ],
+    } }] };
+    vi.mocked(api.create).mockResolvedValue(first);
+    vi.mocked(api.reviseCaseReply).mockResolvedValue(first);
+    const user = userEvent.setup();
+    await renderWorkspace();
+    await user.type(screen.getByTestId("message-input"), "A fictional question");
+    await user.click(screen.getByTestId("send-message"));
+    await screen.findByText("A mock reply");
+    await user.click(screen.getByText("Change simulated answer"));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Simulated patient answer" }), "custom");
+    const apply = screen.getByRole("button", { name: "Apply answer" }) as HTMLButtonElement;
+    expect(apply.disabled).toBe(true);
+    await user.type(screen.getByRole("textbox", { name: "Enter a fictional answer" }), "Fictional detail");
+    await user.click(apply);
+    expect(api.reviseCaseReply).toHaveBeenCalledWith(chat.id, "custom", "Fictional detail", "en");
+  });
   it("clears the conversation when signing out", async () => {
     const user = userEvent.setup();
     await renderWorkspace();
