@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, setSessionToken } from "./api";
-import type { ChatDetail, ChatSummary, DemoDoctor, Locale, Session, SourceReference, StartingPoint, Theme, UIConfig } from "./contracts";
+import type { ChatDetail, ChatSummary, DemoDoctor, Locale, Patient, Session, SourceReference, StartingPoint, Theme, UIConfig } from "./contracts";
 import { Icon, type IconName } from "./Icon";
 import { SourceViewer } from "./SourceViewer";
 import { CaseReplyEditor } from "./CaseReplyEditor";
+import { PatientRegistry } from "./PatientRegistry";
 import { isSendable, readPreference, resolveTheme, savePreference, validLocale, validTheme } from "./preferences";
 
 const starterIcons: Record<StartingPoint["id"], IconName> = {
@@ -191,6 +192,15 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
   const [chat, setChat] = useState<ChatDetail | null>(null);
   const [draft, setDraft] = useState("");
   const [drawer, setDrawer] = useState(false);
+  const [registry, setRegistry] = useState(false);
+  const [registryPatient, setRegistryPatient] = useState<Patient | null>(null);
+  const [patientMenu, setPatientMenu] = useState<string | null>(null);
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [patient, setPatient] = useState<Patient | null>(null);
+  const [patientChats, setPatientChats] = useState<ChatSummary[]>([]);
+  const [expandedPatients, setExpandedPatients] = useState<Record<string, ChatSummary[] | null>>({});
+  const expansionRequests = useRef<Record<string, number>>({});
+  const [patientCompose, setPatientCompose] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
@@ -204,6 +214,8 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
   const historyRef = useRef<HTMLDivElement>(null);
   const followLatest = useRef(true);
   const operation = useRef(0);
+  const patientMenuRef = useRef<HTMLDivElement>(null);
+  const patientMenuTrigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -233,6 +245,15 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
   }, [chat, busy]);
 
   useEffect(() => {
+    if (!online || !config.features.patient_registry) return;
+    const controller = new AbortController();
+    api.patients("", controller.signal).then((result) => {
+      if (!controller.signal.aborted) setPatients(result.items);
+    }).catch(() => { if (!controller.signal.aborted) setPatients([]); });
+    return () => controller.abort();
+  }, [online, registry, config.features.patient_registry]);
+
+  useEffect(() => {
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setDrawer(false);
     };
@@ -240,7 +261,32 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
     return () => window.removeEventListener("keydown", escape);
   }, []);
 
+  useEffect(() => {
+    if (!patientMenu) return;
+    const focusFrame = requestAnimationFrame(() => patientMenuRef.current?.querySelector<HTMLButtonElement>("[role=menuitem]")?.focus());
+    const outside = (event: PointerEvent) => {
+      if (!patientMenuRef.current?.contains(event.target as Node)) setPatientMenu(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPatientMenu(null);
+        patientMenuTrigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [patientMenu]);
+
   function newChat() {
+    setRegistry(false);
+    setPatient(null);
+    setPatientChats([]);
+    setPatientCompose(false);
     operation.current++;
     setChat(null);
     setSource(null);
@@ -254,7 +300,65 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
+  async function selectPatient(selected: Patient, compose = false) {
+    setPatientMenu(null);
+    const token = ++operation.current;
+    setBusy(true);
+    setError(false);
+    try {
+      const [record, list] = await Promise.all([api.patient(selected.id), api.patientChats(selected.id)]);
+      if (token !== operation.current) return;
+      setPatient(record);
+      setPatientChats(list.items);
+      setExpandedPatients((old) => ({ ...old, [selected.id]: list.items }));
+      setPatientCompose(compose);
+      setChat(null);
+      setDraft("");
+      setSource(null);
+      setRegistry(false);
+      setDrawer(false);
+      if (compose) requestAnimationFrame(() => inputRef.current?.focus());
+    } catch { if (token === operation.current) setError(true); }
+    finally { if (token === operation.current) setBusy(false); }
+  }
+
+  async function togglePatient(id: string) {
+    const request = (expansionRequests.current[id] || 0) + 1;
+    expansionRequests.current[id] = request;
+    if (Object.prototype.hasOwnProperty.call(expandedPatients, id)) {
+      setExpandedPatients((old) => { const next = { ...old }; delete next[id]; return next; });
+      return;
+    }
+    setExpandedPatients((old) => ({ ...old, [id]: null }));
+    try {
+      const list = await api.patientChats(id);
+      if (expansionRequests.current[id] !== request) return;
+      setExpandedPatients((old) => ({ ...old, [id]: list.items }));
+    } catch {
+      if (expansionRequests.current[id] === request) {
+        setExpandedPatients((old) => { const next = { ...old }; delete next[id]; return next; });
+        setError(true);
+      }
+    }
+  }
+
+  function newPatientChat() {
+    if (!patient) return;
+    operation.current++;
+    setRegistry(false);
+    setPatientCompose(true);
+    setChat(null);
+    setDraft("");
+    setSource(null);
+    setError(false);
+    setNotice(false);
+    setBusy(false);
+    setDrawer(false);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }
+
   async function openChat(id: string) {
+    setRegistry(false);
     const token = ++operation.current;
     setDrawer(false);
     setSource(null);
@@ -263,10 +367,15 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
     setNotice(false);
     try {
       const next = await api.chat(id);
+      const list = next.patient_id ? await api.patientChats(next.patient_id) : null;
       if (token !== operation.current) return;
       followLatest.current = true;
       setAtBottom(true);
       setChat(next);
+      setPatient(next.patient || null);
+      setPatientChats(list?.items || []);
+      if (next.patient_id && list) setExpandedPatients((old) => ({ ...old, [next.patient_id!]: list.items }));
+      setPatientCompose(false);
       setDraft("");
     } catch {
       if (token === operation.current) setError(true);
@@ -283,13 +392,19 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
     setError(false);
     setNotice(false);
     try {
-      const next = chat ? await api.send(chat.id, value, locale) : await api.create(value, locale);
+      const next = chat ? await api.send(chat.id, value, locale) : patientCompose && patient
+        ? await api.create(value, locale, patient.id) : await api.create(value, locale);
       if (token !== operation.current) return;
       followLatest.current = true;
       setAtBottom(true);
       setChat(next);
+      setPatientCompose(false);
       setDraft("");
-      setChats((old) => [next, ...old.filter((item) => item.id !== next.id)]);
+      if (next.patient_id) {
+        setPatientChats((old) => [next, ...old.filter((item) => item.id !== next.id)]);
+        setExpandedPatients((old) => ({ ...old, [next.patient_id!]: [next, ...(old[next.patient_id!] || []).filter((item) => item.id !== next.id)] }));
+      }
+      else setChats((old) => [next, ...old.filter((item) => item.id !== next.id)]);
     } catch {
       if (token === operation.current) {
         setError(true);
@@ -309,7 +424,11 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
       const next = await api.reviseCaseReply(chat.id, answerId, customAnswer, locale);
       if (token !== operation.current) return;
       setChat(next);
-      setChats((old) => [next, ...old.filter((item) => item.id !== next.id)]);
+      if (next.patient_id) {
+        setPatientChats((old) => [next, ...old.filter((item) => item.id !== next.id)]);
+        setExpandedPatients((old) => ({ ...old, [next.patient_id!]: [next, ...(old[next.patient_id!] || []).filter((item) => item.id !== next.id)] }));
+      }
+      else setChats((old) => [next, ...old.filter((item) => item.id !== next.id)]);
     } catch {
       if (token === operation.current) setError(true);
     } finally {
@@ -363,8 +482,47 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
             )) : <p className="nav-empty">{labels.no_recent_chats}</p>}
           </section>
           <section className="nav-section patients">
-            <h2>{labels.patients}</h2>
-            <p className="nav-empty">{labels.no_patients}</p>
+            {features.patient_registry ? <button className={`nav-item ${registry ? "selected" : ""}`}
+              onClick={() => { setRegistryPatient(null); setRegistry(true); setDrawer(false); setPatientMenu(null); }}>
+              <Icon name="list" size={18} /><span>{labels.patients}</span>
+            </button> : <><h2>{labels.patients}</h2><p className="nav-empty">{labels.no_patients}</p></>}
+            {features.patient_registry && patients.map((item) => <div className="patient-nav-group" key={item.id}>
+              <div className={`patient-nav-row ${patient?.id === item.id && !registry ? "selected" : ""}`}>
+                <button className="patient-nav-name" disabled={busy || !online} onClick={() => void togglePatient(item.id)}
+                  aria-expanded={Object.prototype.hasOwnProperty.call(expandedPatients, item.id)}>
+                  <Icon name="list" size={16} /><span>{item.display_name}</span>
+                </button>
+                <div className="patient-row-menu" ref={patientMenu === item.id ? patientMenuRef : undefined}>
+                  <button className="patient-row-action" disabled={busy} aria-haspopup="menu"
+                    aria-expanded={patientMenu === item.id} aria-label={`${labels.menu} · ${item.display_name}`}
+                    ref={patientMenu === item.id ? patientMenuTrigger : undefined}
+                    onClick={() => setPatientMenu(patientMenu === item.id ? null : item.id)}><Icon name="more" size={18} /></button>
+                  {patientMenu === item.id && <div className="patient-menu-popover" role="menu" aria-label={labels.patient_context}
+                    onKeyDown={(event) => {
+                      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                        event.preventDefault();
+                        const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
+                        const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+                        buttons[(index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length]?.focus();
+                      }
+                    }}>
+                    <button role="menuitem" onClick={() => void selectPatient(item)}>{labels.patient_open}</button>
+                    <button role="menuitem" onClick={() => {
+                      setRegistryPatient(item); setRegistry(true); setDrawer(false); setPatientMenu(null);
+                    }}>{labels.patient_details}</button>
+                  </div>}
+                </div>
+                <button className="patient-row-action" disabled={busy || !online}
+                  aria-label={`${labels.patient_new_chat} · ${item.display_name}`} title={labels.patient_new_chat}
+                  onClick={() => void selectPatient(item, true)}><Icon name="compose" size={18} /></button>
+              </div>
+              {Object.prototype.hasOwnProperty.call(expandedPatients, item.id) && <div className="patient-nav-chats">
+                {expandedPatients[item.id] === null && <p className="nav-empty" role="status">{labels.loading}</p>}
+                {expandedPatients[item.id]?.map((entry) => <button key={entry.id} disabled={busy}
+                  className={`nav-item ${chat?.id === entry.id ? "selected" : ""}`}
+                  onClick={() => void openChat(entry.id)}><Icon name="chat" size={16} /><span>{entry.title}</span></button>)}
+              </div>}
+            </div>)}
           </section>
         </div>
         <div className="account">
@@ -388,10 +546,10 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
           <div className="breadcrumbs">
             <span className="breadcrumb-root">{labels.workspace}</span>
             <span className="breadcrumb-separator"><Icon name="chevron" size={15} /></span>
-            <span className="breadcrumb-current">{chat ? labels.draft_for_review : labels.new_chat}</span>
+            <span className="breadcrumb-current">{registry ? labels.patients : patient ? patient.display_name : chat ? labels.draft_for_review : labels.new_chat}</span>
           </div>
           <div className="header-actions">
-            <span className="context-badge"><span />{labels.general_chat}</span>
+            <span className="context-badge"><span />{registry ? labels.patients : patient ? labels.patient_linked : labels.general_chat}</span>
             {displaySettings && <details className="settings">
               <summary className="icon-button" aria-label={labels.appearance} title={labels.appearance}>
                 <Icon name="sun" />
@@ -413,8 +571,23 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
         </header>
 
         <div className="workspace-body">
-          {!chat ? <div className="welcome" data-draft={Boolean(draft)}>
+          {registry ? <PatientRegistry key={registryPatient?.id || "list"} initialPatient={registryPatient}
+            labels={labels} online={online} limits={config.patient_constraints}
+            onSelect={(selected) => void selectPatient(selected)} onReturn={() => setRegistry(false)}
+            returnLabel={chat?.title || patient?.display_name || labels.new_chat} />
+            : patient && !chat && !patientCompose ? <section className="patient-registry">
+              <h1>{patient.display_name}</h1>
+              <p>{labels.patient_number} · {patient.local_patient_number}</p>
+              <button className="new-chat" disabled={!online || busy} onClick={newPatientChat}>
+                <Icon name="plus" size={18} />{labels.patient_new_chat}
+              </button>
+              <h2>{labels.patient_chats}</h2>
+              {patientChats.length ? <div className="patient-list">{patientChats.map((entry) =>
+                <button key={entry.id} disabled={busy} onClick={() => void openChat(entry.id)}>{entry.title}</button>)}</div>
+                : <p>{labels.patient_no_chats}</p>}
+            </section> : !chat ? <div className="welcome" data-draft={Boolean(draft)}>
             <div className="welcome-content">
+              {patientCompose && patient && <p className="patient-context">{labels.patient_context} · {patient.display_name}</p>}
               <div className="welcome-mark"><Icon name="brand" size={37} /></div>
               <h1>{labels.heading}</h1>
               <p className="subtitle">{labels.subtitle}</p>
@@ -440,6 +613,7 @@ function Workspace({ locale, setLocale, theme, setTheme, session, signOut, initi
               setAtBottom(bottom);
             }}>
               <div className="history-content">
+                {patient && <p className="patient-context">{labels.patient_context} · {patient.display_name}</p>}
                 <div className="conversation-title"><h1>{chat.title}</h1></div>
                 {chat.messages.map((message, index) => <article key={message.id}
                   className={`message ${message.role}`} data-testid={`message-${message.role}`}>

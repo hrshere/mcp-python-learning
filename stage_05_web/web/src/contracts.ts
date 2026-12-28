@@ -3,6 +3,7 @@ export type Theme = "system" | "light" | "dark";
 export type StarterId = "explore_topic" | "review_document" | "draft_followups";
 
 export interface FeatureFlags {
+  patient_registry: boolean;
   new_chat: boolean;
   starting_points: boolean;
   attachments: boolean;
@@ -15,6 +16,25 @@ export interface FeatureFlags {
 }
 
 export interface UILabels {
+  patient_open: string;
+  patient_new_chat: string;
+  patient_chats: string;
+  patient_no_chats: string;
+  patient_context: string;
+  patient_registry_title: string;
+  patient_search: string;
+  patient_register: string;
+  patient_name: string;
+  patient_number: string;
+  patient_dob: string;
+  patient_save: string;
+  patient_empty: string;
+  patient_search_empty: string;
+  patient_duplicate: string;
+  patient_error: string;
+  patient_back: string;
+  patient_details: string;
+  patient_loading: string;
   app_name: string;
   workspace: string;
   personal_workspace: string;
@@ -75,6 +95,18 @@ export interface UILabels {
 }
 
 export interface DemoDoctor { id: string; display_name: string }
+export interface Patient {
+  id: string;
+  display_name: string;
+  local_patient_number: string;
+  date_of_birth: string | null;
+  created_at: string;
+}
+export interface PatientCreate {
+  display_name: string;
+  local_patient_number: string;
+  date_of_birth?: string | null;
+}
 export interface Session {
   doctor: DemoDoctor;
   workspace: { id: string; name: string };
@@ -92,6 +124,7 @@ export interface StartingPoint {
 }
 
 export interface UIConfig {
+  patient_constraints: { display_name_max_length: number; local_patient_number_max_length: number };
   version: string;
   locale: Locale;
   default_locale: Locale;
@@ -106,7 +139,8 @@ export interface UIConfig {
 export interface ChatSummary {
   id: string;
   title: string;
-  context: "general";
+  context: "general" | "patient";
+  patient_id?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -136,6 +170,7 @@ export interface SourcePreview {
 
 export interface ChatDetail extends ChatSummary {
   messages: ChatMessage[];
+  patient?: Patient | null;
 }
 
 export interface ErrorResponse {

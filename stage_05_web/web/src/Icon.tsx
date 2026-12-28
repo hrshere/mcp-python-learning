@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 const glyphs = {
   plus: <path d="M12 5v14M5 12h14" />,
+  more: <><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></>,
+  compose: <><path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6" /><path d="m10 14 1-4 7-7 3 3-7 7-4 1z" /></>,
   brand: <><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" /></>,
   chat: <path d="M4 4h16v12H9l-5 4z" />,
   document: <><path d="M6 3h9l4 4v14H6z" /><path d="M15 3v5h4M9 12h7M9 16h7" /></>,

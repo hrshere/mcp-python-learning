@@ -59,6 +59,40 @@ h1, h2, p { margin: 0; }
 .nav-empty { color: var(--muted); font-size: var(--label-size); line-height: var(--label-line); padding: var(--space-8) 0; }
 .nav-item { display: flex; align-items: center; gap: var(--space-8); width: 100%; border: 0; background: transparent; text-align: left; padding: var(--space-8); border-radius: var(--radius-small); color: var(--text); }
 .nav-item:hover, .nav-item.selected { background: var(--surface); }
+.patient-registry { flex: 1; min-height: 0; overflow: auto; width: min(100%, 820px); margin: 0 auto; padding: var(--space-32) var(--space-24); display: flex; flex-direction: column; gap: var(--space-16); }
+.patient-registry h1 { font-size: var(--mobileTitle-size); line-height: var(--mobileTitle-line); }
+.patient-registry h2 { font-size: var(--body-size); }
+.patient-toolbar { display: flex; align-items: end; gap: var(--space-12); }
+.patient-toolbar label { flex: 1; min-width: 0; }
+.patient-registry label, .patient-form, .patient-details dl { display: grid; gap: var(--space-8); }
+.patient-registry input { width: 100%; min-width: 0; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-small); padding: var(--space-12); }
+.patient-registry input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.patient-list { display: grid; gap: var(--space-8); }
+.patient-list button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-8); text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-medium); padding: var(--space-16); overflow-wrap: anywhere; }
+.patient-list small, .patient-details dt { color: var(--muted); }
+.patient-back { align-self: start; background: transparent; border: 0; color: var(--primary); padding: var(--space-8) 0; }
+.patient-form .new-chat { justify-content: center; }
+.patient-details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-medium); padding: var(--space-16); }
+.patient-details dd { margin: 0 0 var(--space-8); overflow-wrap: anywhere; }
+.patient-nav-chats { margin-left: var(--space-16); padding-left: var(--space-8); border-left: 1px solid var(--border); }
+.patient-nav-row { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4); border-radius: var(--radius-small); }
+.patient-nav-row:hover, .patient-nav-row.selected { background: var(--surface); }
+.patient-nav-name, .patient-row-action { display: inline-flex; align-items: center; border: 0; background: transparent; color: var(--text); }
+.patient-nav-name { flex: 1; min-width: 0; gap: var(--space-8); padding: var(--space-8) var(--space-4); text-align: left; }
+.patient-nav-name svg, .patient-row-action svg { flex-shrink: 0; }
+.patient-nav-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.patient-row-action { justify-content: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: var(--radius-small); }
+.patient-row-action:hover, .patient-row-action[aria-expanded="true"] { background: var(--surfaceMuted); }
+.patient-row-menu { position: relative; display: flex; }
+.patient-menu-popover { position: absolute; top: calc(100% + var(--space-4)); right: 0; z-index: 5; width: max-content; max-width: 220px; display: grid; gap: var(--space-4); padding: var(--space-8); border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface); box-shadow: 0 6px 18px #0002; }
+.patient-menu-popover button { text-align: left; padding: var(--space-8); border: 0; border-radius: var(--radius-small); background: transparent; }
+.patient-menu-popover button:hover, .patient-menu-popover button:focus-visible { background: var(--surfaceMuted); }
+.patient-context { color: var(--muted); font-size: var(--small-size); overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .patient-registry { padding: var(--space-24) var(--space-16); }
+  .patient-toolbar { flex-direction: column; align-items: stretch; }
+  .patient-registry .new-chat { min-height: 48px; }
+}
 .account { border-top: 1px solid var(--border); padding-top: var(--space-16); }
 .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--primarySoft); color: var(--primary); }
 .workspace { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; background: var(--canvas); }
