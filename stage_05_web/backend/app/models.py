@@ -1,10 +1,10 @@
 """Public contracts for the first workspace API slice."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from .case_simulation import AnswerOption, CaseState
 
@@ -20,6 +20,8 @@ StarterAction = Literal["prefill", "select_file"]
 MessageText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)
 ]
+PATIENT_NAME_MAX_LENGTH = 120
+PATIENT_NUMBER_MAX_LENGTH = 64
 
 
 class FeatureFlags(Contract):
@@ -33,6 +35,7 @@ class FeatureFlags(Contract):
     theme_switcher: bool
     language_switcher: bool
     case_simulation: bool = True
+    patient_registry: bool = False
 
 
 class LocaleOption(Contract):
@@ -41,6 +44,11 @@ class LocaleOption(Contract):
 
 
 class UILabels(Contract):
+    patient_open: str
+    patient_new_chat: str
+    patient_chats: str
+    patient_no_chats: str
+    patient_context: str
     app_name: str
     workspace: str
     personal_workspace: str
@@ -101,6 +109,20 @@ class UILabels(Contract):
     case_change_answer: str
     case_answer_label: str
     case_apply_answer: str
+    patient_search: str
+    patient_register: str
+    patient_name: str
+    patient_number: str
+    patient_dob: str
+    patient_registry_title: str
+    patient_details: str
+    patient_loading: str
+    patient_empty: str
+    patient_error: str
+    patient_duplicate: str
+    patient_back: str
+    patient_save: str
+    patient_search_empty: str
 
 
 class StartingPoint(Contract):
@@ -120,11 +142,21 @@ class UIConfig(Contract):
     features: FeatureFlags
     labels: UILabels
     starting_points: list[StartingPoint]
+    patient_constraints: "PatientConstraints"
+
+
+class PatientConstraints(Contract):
+    display_name_max_length: int
+    local_patient_number_max_length: int
+
+
+UIConfig.model_rebuild()
 
 
 class CreateChatRequest(Contract):
     first_message: MessageText
     locale: str | None = None
+    patient_id: UUID | None = None
 
 
 class SendMessageRequest(Contract):
@@ -144,6 +176,43 @@ class Workspace(Contract):
 
 class DoctorList(Contract):
     items: list[Doctor]
+
+
+class PatientCreate(Contract):
+    display_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=PATIENT_NAME_MAX_LENGTH)]
+    local_patient_number: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=PATIENT_NUMBER_MAX_LENGTH)]
+    date_of_birth: date | None = None
+
+    @field_validator("date_of_birth", mode="before")
+    @classmethod
+    def iso_date(cls, value):
+        if value is None or type(value) is date:
+            return value
+        if not isinstance(value, str) or len(value) != 10:
+            raise ValueError("Date of birth must be an ISO date (YYYY-MM-DD).")
+        try:
+            parsed = date.fromisoformat(value)
+        except ValueError as exc:
+            raise ValueError("Date of birth must be an ISO date (YYYY-MM-DD).") from exc
+        if parsed.isoformat() != value:
+            raise ValueError("Date of birth must be an ISO date (YYYY-MM-DD).")
+        return parsed
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def birth_date_not_future(cls, value: date | None) -> date | None:
+        if value is not None and value > date.today():
+            raise ValueError("Date of birth cannot be in the future.")
+        return value
+
+
+class Patient(PatientCreate):
+    id: UUID
+    created_at: datetime
+
+
+class PatientList(Contract):
+    items: list[Patient]
 
 
 class DemoSessionRequest(Contract):
@@ -205,7 +274,8 @@ class CaseReplyRequest(Contract):
 class ChatSummary(Contract):
     id: UUID
     title: str
-    context: Literal["general"]
+    context: Literal["general", "patient"]
+    patient_id: UUID | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -213,6 +283,7 @@ class ChatSummary(Contract):
 class ChatDetail(ChatSummary):
     messages: list[ChatMessage]
     simulation: CaseState | None = None
+    patient: Patient | None = None
 
 
 class ChatList(Contract):

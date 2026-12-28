@@ -292,7 +292,10 @@
         "additionalProperties": false,
         "properties": {
           "context": {
-            "const": "general",
+            "enum": [
+              "general",
+              "patient"
+            ],
             "title": "Context",
             "type": "string"
           },
@@ -312,6 +315,28 @@
             },
             "title": "Messages",
             "type": "array"
+          },
+          "patient": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Patient"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patient_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
           },
           "simulation": {
             "anyOf": [
@@ -430,7 +455,10 @@
         "additionalProperties": false,
         "properties": {
           "context": {
-            "const": "general",
+            "enum": [
+              "general",
+              "patient"
+            ],
             "title": "Context",
             "type": "string"
           },
@@ -443,6 +471,18 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "patient_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
           },
           "title": {
             "title": "Title",
@@ -576,6 +616,18 @@
               }
             ],
             "title": "Locale"
+          },
+          "patient_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
           }
         },
         "required": [
@@ -755,6 +807,11 @@
             "title": "Patient Linking",
             "type": "boolean"
           },
+          "patient_registry": {
+            "default": false,
+            "title": "Patient Registry",
+            "type": "boolean"
+          },
           "source_viewer": {
             "title": "Source Viewer",
             "type": "boolean"
@@ -818,6 +875,124 @@
           "label"
         ],
         "title": "LocaleOption",
+        "type": "object"
+      },
+      "Patient": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "date_of_birth": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Of Birth"
+          },
+          "display_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "local_patient_number": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Local Patient Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "display_name",
+          "local_patient_number",
+          "id",
+          "created_at"
+        ],
+        "title": "Patient",
+        "type": "object"
+      },
+      "PatientConstraints": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name_max_length": {
+            "title": "Display Name Max Length",
+            "type": "integer"
+          },
+          "local_patient_number_max_length": {
+            "title": "Local Patient Number Max Length",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "display_name_max_length",
+          "local_patient_number_max_length"
+        ],
+        "title": "PatientConstraints",
+        "type": "object"
+      },
+      "PatientCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "date_of_birth": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Of Birth"
+          },
+          "display_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "local_patient_number": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Local Patient Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "display_name",
+          "local_patient_number"
+        ],
+        "title": "PatientCreate",
+        "type": "object"
+      },
+      "PatientList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Patient"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PatientList",
         "type": "object"
       },
       "SendMessageRequest": {
@@ -1015,6 +1190,9 @@
             "title": "Locales",
             "type": "array"
           },
+          "patient_constraints": {
+            "$ref": "#/components/schemas/PatientConstraints"
+          },
           "starting_points": {
             "items": {
               "$ref": "#/components/schemas/StartingPoint"
@@ -1048,7 +1226,8 @@
           "default_theme",
           "features",
           "labels",
-          "starting_points"
+          "starting_points",
+          "patient_constraints"
         ],
         "title": "UIConfig",
         "type": "object"
@@ -1188,8 +1367,84 @@
             "title": "No Recent Chats",
             "type": "string"
           },
+          "patient_back": {
+            "title": "Patient Back",
+            "type": "string"
+          },
+          "patient_chats": {
+            "title": "Patient Chats",
+            "type": "string"
+          },
+          "patient_context": {
+            "title": "Patient Context",
+            "type": "string"
+          },
+          "patient_details": {
+            "title": "Patient Details",
+            "type": "string"
+          },
+          "patient_dob": {
+            "title": "Patient Dob",
+            "type": "string"
+          },
+          "patient_duplicate": {
+            "title": "Patient Duplicate",
+            "type": "string"
+          },
+          "patient_empty": {
+            "title": "Patient Empty",
+            "type": "string"
+          },
+          "patient_error": {
+            "title": "Patient Error",
+            "type": "string"
+          },
           "patient_linked": {
             "title": "Patient Linked",
+            "type": "string"
+          },
+          "patient_loading": {
+            "title": "Patient Loading",
+            "type": "string"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "patient_new_chat": {
+            "title": "Patient New Chat",
+            "type": "string"
+          },
+          "patient_no_chats": {
+            "title": "Patient No Chats",
+            "type": "string"
+          },
+          "patient_number": {
+            "title": "Patient Number",
+            "type": "string"
+          },
+          "patient_open": {
+            "title": "Patient Open",
+            "type": "string"
+          },
+          "patient_register": {
+            "title": "Patient Register",
+            "type": "string"
+          },
+          "patient_registry_title": {
+            "title": "Patient Registry Title",
+            "type": "string"
+          },
+          "patient_save": {
+            "title": "Patient Save",
+            "type": "string"
+          },
+          "patient_search": {
+            "title": "Patient Search",
+            "type": "string"
+          },
+          "patient_search_empty": {
+            "title": "Patient Search Empty",
             "type": "string"
           },
           "patients": {
@@ -1298,6 +1553,11 @@
           }
         },
         "required": [
+          "patient_open",
+          "patient_new_chat",
+          "patient_chats",
+          "patient_no_chats",
+          "patient_context",
           "app_name",
           "workspace",
           "personal_workspace",
@@ -1357,7 +1617,21 @@
           "case_custom_answer",
           "case_change_answer",
           "case_answer_label",
-          "case_apply_answer"
+          "case_apply_answer",
+          "patient_search",
+          "patient_register",
+          "patient_name",
+          "patient_number",
+          "patient_dob",
+          "patient_registry_title",
+          "patient_details",
+          "patient_loading",
+          "patient_empty",
+          "patient_error",
+          "patient_duplicate",
+          "patient_back",
+          "patient_save",
+          "patient_search_empty"
         ],
         "title": "UILabels",
         "type": "object"
@@ -1467,6 +1741,39 @@
     "/api/v1/chats": {
       "get": {
         "operationId": "list_chats_api_v1_chats_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "patient_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "general"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -1973,6 +2280,244 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/api/v1/patients": {
+      "get": {
+        "operationId": "list_patients_api_v1_patients_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "DemoBearer": []
+          }
+        ],
+        "summary": "List Patients"
+      },
+      "post": {
+        "operationId": "register_patient_api_v1_patients_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Patient"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "DemoBearer": []
+          }
+        ],
+        "summary": "Register Patient"
+      }
+    },
+    "/api/v1/patients/{patient_id}": {
+      "get": {
+        "operationId": "get_patient_api_v1_patients__patient_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Patient Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Patient"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "DemoBearer": []
+          }
+        ],
+        "summary": "Get Patient"
       }
     },
     "/api/v1/session": {

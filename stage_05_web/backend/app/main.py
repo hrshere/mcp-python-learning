@@ -1,10 +1,10 @@
 """Local demonstration API for the clinical workspace."""
 
 import os
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -14,6 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .case_simulation import matches_case
 from .config import load_catalog, resolve_locale, translation_for, ui_config
 from .identity import ActiveSession, DemoSessions
+from .patient_registry import DuplicatePatientNumber, InMemoryPatients
 from .models import (
     ChatDetail,
     ChatList,
@@ -26,6 +27,9 @@ from .models import (
     ErrorDetail,
     ErrorResponse,
     HealthResponse,
+    Patient,
+    PatientCreate,
+    PatientList,
     SendMessageRequest,
     SessionContext,
     SourceDocument,
@@ -39,6 +43,7 @@ catalog = load_catalog()
 source_catalog = load_sources()
 chats = InMemoryChats()
 sessions = DemoSessions()
+patients = InMemoryPatients()
 bearer = HTTPBearer(auto_error=False, scheme_name="DemoBearer")
 errors = {
     401: {"model": ErrorResponse}, 404: {"model": ErrorResponse},
@@ -111,6 +116,42 @@ def require_session(
 Session = Annotated[ActiveSession, Depends(require_session)]
 
 
+def require_patient_registry() -> None:
+    if not catalog.features.patient_registry:
+        raise HTTPException(status_code=404)
+
+
+def require_patient(workspace_id: str, patient_id: UUID) -> Patient:
+    if not catalog.features.patient_registry or not catalog.features.patient_linking:
+        raise HTTPException(status_code=404)
+    patient = patients.get(workspace_id, patient_id)
+    if patient is None:
+        raise HTTPException(status_code=404)
+    return patient
+
+
+@app.get("/api/v1/patients", response_model=PatientList, dependencies=[Depends(require_patient_registry)])
+def list_patients(session: Session, query: Annotated[str | None, Query(max_length=120)] = None) -> PatientList:
+    return PatientList(items=patients.list(session.context.workspace.id, query))
+
+
+@app.post("/api/v1/patients", response_model=Patient, status_code=201,
+          dependencies=[Depends(require_patient_registry)], responses={409: {"model": ErrorResponse}})
+def register_patient(request: PatientCreate, session: Session) -> Patient:
+    try:
+        return patients.create(session.context.workspace.id, request)
+    except DuplicatePatientNumber:
+        return error_response(409, "duplicate_patient_number", "This patient number is already registered.")
+
+
+@app.get("/api/v1/patients/{patient_id}", response_model=Patient, dependencies=[Depends(require_patient_registry)])
+def get_patient(patient_id: UUID, session: Session) -> Patient:
+    patient = patients.get(session.context.workspace.id, patient_id)
+    if patient is None:
+        raise HTTPException(status_code=404)
+    return patient
+
+
 @app.get("/api/v1/demo/doctors", response_model=DoctorList)
 def demo_doctors() -> DoctorList:
     return DoctorList(items=sessions.doctors())
@@ -138,8 +179,14 @@ def delete_session(session: Session) -> Response:
 
 
 @app.get("/api/v1/chats", response_model=ChatList)
-def list_chats(session: Session) -> ChatList:
-    return ChatList(items=chats.list(session.context.workspace.id))
+def list_chats(session: Session, patient_id: UUID | None = None,
+               scope: Literal["all", "general"] = "all") -> ChatList:
+    workspace = session.context.workspace.id
+    if patient_id is not None:
+        if scope == "general":
+            raise HTTPException(status_code=422)
+        require_patient(workspace, patient_id)
+    return ChatList(items=chats.list(workspace, patient_id, scope == "general"))
 
 
 def preview_sources(locale: str | None) -> list[SourceReference]:
@@ -166,11 +213,14 @@ def get_source_document(source_id: str, locale: str | None = None) -> SourceDocu
 @app.post("/api/v1/chats", response_model=ChatDetail, status_code=201)
 def create_chat(request: CreateChatRequest, session: Session) -> ChatDetail:
     translation = translation_for(catalog, request.locale)
+    workspace = session.context.workspace.id
+    patient = require_patient(workspace, request.patient_id) if request.patient_id else None
     if catalog.features.case_simulation and matches_case(request.first_message):
-        return chats.create_case_conversation(session.context.workspace.id, request.first_message, translation.case_copy)
+        return chats.create_case_conversation(workspace, request.first_message, translation.case_copy, patient)
+    reply = translation.patient_mock_reply.format(name=patient.display_name) if patient else translation.mock_reply
     return chats.create(
-        session.context.workspace.id, request.first_message, translation.mock_reply, translation.suggested_questions,
-        preview_sources(request.locale),
+        workspace, request.first_message, reply, translation.suggested_questions,
+        preview_sources(request.locale), patient,
     )
 
 
@@ -209,8 +259,10 @@ def send_message(chat_id: UUID, request: SendMessageRequest, session: Session) -
         elif catalog.features.case_simulation and matches_case(request.text):
             chat = chats.begin_case_conversation(session.context.workspace.id, chat_id, request.text, translation.case_copy)
         else:
+            reply = (translation.patient_mock_reply.format(name=current.patient.display_name)
+                     if current.patient else translation.mock_reply)
             chat = chats.append(
-                session.context.workspace.id, chat_id, request.text, translation.mock_reply, translation.suggested_questions,
+                session.context.workspace.id, chat_id, request.text, reply, translation.suggested_questions,
                 preview_sources(request.locale),
             )
     except ValueError as exc:

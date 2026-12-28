@@ -5,7 +5,10 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .models import FeatureFlags, Locale, LocaleOption, StartingPoint, Theme, UIConfig, UILabels
+from .models import (
+    FeatureFlags, Locale, LocaleOption, PATIENT_NAME_MAX_LENGTH, PATIENT_NUMBER_MAX_LENGTH,
+    PatientConstraints, StartingPoint, Theme, UIConfig, UILabels,
+)
 
 
 class Translation(BaseModel):
@@ -13,6 +16,7 @@ class Translation(BaseModel):
     labels: UILabels
     starting_points: list[StartingPoint]
     mock_reply: str
+    patient_mock_reply: str
     suggested_questions: list[str] = Field(max_length=3)
     case_copy: "CaseCopy"
 
@@ -59,6 +63,10 @@ def ui_config(catalog: Catalog, requested_locale: str | None) -> UIConfig:
         features=catalog.features,
         labels=translation.labels,
         starting_points=translation.starting_points,
+        patient_constraints=PatientConstraints(
+            display_name_max_length=PATIENT_NAME_MAX_LENGTH,
+            local_patient_number_max_length=PATIENT_NUMBER_MAX_LENGTH,
+        ),
     )
 
 

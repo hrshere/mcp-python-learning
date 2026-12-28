@@ -9,7 +9,7 @@ from .case_simulation import (
     match_question, start_case, undo_case,
 )
 from .config import CaseCopy
-from .models import CaseReply, CaseReplyRequest, ChatDetail, ChatMessage, ChatSummary, SourceReference
+from .models import CaseReply, CaseReplyRequest, ChatDetail, ChatMessage, ChatSummary, Patient, SourceReference
 
 
 class InMemoryChats:
@@ -19,14 +19,14 @@ class InMemoryChats:
 
     def create(
         self, workspace_id: str, text: str, reply: str, suggestions: list[str],
-        sources: list[SourceReference] | None = None,
+        sources: list[SourceReference] | None = None, patient: Patient | None = None,
     ) -> ChatDetail:
         now = datetime.now(timezone.utc)
         title = text if len(text) <= 60 else text[:57].rstrip() + "..."
         chat = ChatDetail(
             id=uuid4(),
             title=title,
-            context="general",
+            context="patient" if patient else "general", patient_id=patient.id if patient else None, patient=patient,
             created_at=now,
             updated_at=now,
             messages=self._messages(text, now, reply, suggestions, sources or []),
@@ -35,16 +35,20 @@ class InMemoryChats:
             self._chats.setdefault(workspace_id, {})[chat.id] = chat
         return chat.model_copy(deep=True)
 
-    def list(self, workspace_id: str) -> list[ChatSummary]:
+    def list(self, workspace_id: str, patient_id: UUID | None = None, general_only: bool = False) -> list[ChatSummary]:
         with self._lock:
             chats = sorted(self._chats.get(workspace_id, {}).values(), key=lambda chat: chat.updated_at, reverse=True)
-            return [ChatSummary.model_validate(chat.model_dump(exclude={"messages", "simulation"})) for chat in chats]
+            return [ChatSummary.model_validate(chat.model_dump(exclude={"messages", "simulation", "patient"}))
+                    for chat in chats if (patient_id is None or chat.patient_id == patient_id)
+                    and (not general_only or chat.patient_id is None)]
 
-    def create_case_conversation(self, workspace_id: str, text: str, copy: CaseCopy) -> ChatDetail:
+    def create_case_conversation(self, workspace_id: str, text: str, copy: CaseCopy,
+                                 patient: Patient | None = None) -> ChatDetail:
         state = start_case()
         now = datetime.now(timezone.utc)
         chat = ChatDetail(
-            id=uuid4(), title=state.title, context="general", created_at=now, updated_at=now,
+            id=uuid4(), title=state.title, context="patient" if patient else "general",
+            patient_id=patient.id if patient else None, patient=patient, created_at=now, updated_at=now,
             simulation=state, messages=[
                 ChatMessage(id=uuid4(), role="doctor", text=text, created_at=now, is_mock=False),
                 ChatMessage(id=uuid4(), role="assistant", text=copy.intro, created_at=now, is_mock=True,

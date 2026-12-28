@@ -13,11 +13,12 @@
     "attachments": false,
     "dictation": false,
     "live_voice": false,
-    "patient_linking": false,
+    "patient_linking": true,
     "source_viewer": true,
     "theme_switcher": true,
     "language_switcher": true,
-    "case_simulation": true
+    "case_simulation": true,
+    "patient_registry": true
   },
   "translations": {
     "en": {
@@ -81,7 +82,26 @@
         "case_custom_answer": "Enter a fictional answer",
         "case_change_answer": "Change simulated answer",
         "case_answer_label": "Simulated patient answer",
-        "case_apply_answer": "Apply answer"
+        "case_apply_answer": "Apply answer",
+        "patient_registry_title": "Patient registry",
+        "patient_search": "Search by name or patient number",
+        "patient_register": "Register patient",
+        "patient_name": "Patient name",
+        "patient_number": "Local patient number",
+        "patient_dob": "Date of birth",
+        "patient_save": "Save patient",
+        "patient_empty": "No patients registered yet.",
+        "patient_search_empty": "No patients match this search.",
+        "patient_error": "The patient registry could not be loaded or updated. Please try again.",
+        "patient_duplicate": "This patient number is already registered in this workspace.",
+        "patient_back": "Back to patients",
+        "patient_details": "Patient details",
+        "patient_loading": "Loading patients",
+        "patient_open": "Open patient workspace",
+        "patient_new_chat": "New patient chat",
+        "patient_chats": "Patient chats",
+        "patient_no_chats": "No chats for this patient yet.",
+        "patient_context": "Patient context"
       },
       "case_copy": {
         "intro": "Fictional teaching case. Choose a follow-up question to see the simulated patient response. Case content is in English and requires clinician review.",
@@ -92,6 +112,7 @@
         "finished": "This case simulation has concluded. Start a new chat to begin another case."
       },
       "mock_reply": "This is a mock reply for workspace preview. Live AI is not connected.",
+      "patient_mock_reply": "This mock reply uses the workspace context for {name}. Live AI is not connected.",
       "suggested_questions": [
         "Why are these questions important?",
         "Which warning signs should I ask about?",
@@ -164,7 +185,26 @@
         "case_custom_answer": "काल्पनिक उत्तर लिखें",
         "case_change_answer": "सिमुलेट किया गया उत्तर बदलें",
         "case_answer_label": "काल्पनिक मरीज़ का उत्तर",
-        "case_apply_answer": "उत्तर लागू करें"
+        "case_apply_answer": "उत्तर लागू करें",
+        "patient_registry_title": "मरीज़ रजिस्ट्री",
+        "patient_search": "नाम या मरीज़ नंबर से खोजें",
+        "patient_register": "मरीज़ पंजीकृत करें",
+        "patient_name": "मरीज़ का नाम",
+        "patient_number": "स्थानीय मरीज़ नंबर",
+        "patient_dob": "जन्म तिथि",
+        "patient_save": "मरीज़ सहेजें",
+        "patient_empty": "अभी कोई मरीज़ पंजीकृत नहीं है।",
+        "patient_search_empty": "इस खोज से कोई मरीज़ नहीं मिला।",
+        "patient_error": "मरीज़ रजिस्ट्री लोड या अपडेट नहीं हो सकी। फिर कोशिश करें।",
+        "patient_duplicate": "यह मरीज़ नंबर इस वर्कस्पेस में पहले से पंजीकृत है।",
+        "patient_back": "मरीज़ सूची पर लौटें",
+        "patient_details": "मरीज़ का विवरण",
+        "patient_loading": "मरीज़ लोड हो रहे हैं",
+        "patient_open": "मरीज़ का वर्कस्पेस खोलें",
+        "patient_new_chat": "नई मरीज़ चैट",
+        "patient_chats": "मरीज़ की चैट",
+        "patient_no_chats": "इस मरीज़ की अभी कोई चैट नहीं है।",
+        "patient_context": "मरीज़ का संदर्भ"
       },
       "case_copy": {
         "intro": "काल्पनिक शिक्षण केस। मरीज़ का काल्पनिक उत्तर देखने के लिए अगला सवाल चुनें। केस अंग्रेज़ी में है और चिकित्सक की समीक्षा आवश्यक है।",
@@ -175,6 +215,7 @@
         "finished": "इस केस का सिमुलेशन समाप्त हो गया है। दूसरा केस शुरू करने के लिए नई चैट खोलें।"
       },
       "mock_reply": "यह वर्कस्पेस के पूर्वावलोकन के लिए नमूना जवाब है। लाइव AI जुड़ा नहीं है।",
+      "patient_mock_reply": "यह नमूना जवाब {name} के वर्कस्पेस संदर्भ का उपयोग करता है। लाइव AI जुड़ा नहीं है।",
       "suggested_questions": [
         "ये सवाल क्यों महत्वपूर्ण हैं?",
         "किन चेतावनी संकेतों के बारे में पूछना चाहिए?",
