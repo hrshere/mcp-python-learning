@@ -13,6 +13,7 @@ vi.mock("./api", async (importOriginal) => ({
     config: vi.fn(), chats: vi.fn(), chat: vi.fn(), create: vi.fn(), send: vi.fn(), source: vi.fn(),
     doctors: vi.fn(), signIn: vi.fn(), signOut: vi.fn(), session: vi.fn(),
     reviseCaseReply: vi.fn(),
+    patients: vi.fn(), patient: vi.fn(), patientChats: vi.fn(), registerPatient: vi.fn(),
   },
 }));
 
@@ -72,6 +73,7 @@ beforeEach(() => {
   vi.mocked(api.signIn).mockResolvedValue(demoSession);
   vi.mocked(api.signOut).mockResolvedValue(undefined);
   vi.mocked(api.chats).mockResolvedValue({ items: [] });
+  vi.mocked(api.patients).mockResolvedValue({ items: [] });
   vi.mocked(api.create).mockResolvedValue(chat);
   vi.mocked(api.source).mockResolvedValue({
     id: "workspace-guide", title: "Fictional guide",
@@ -94,6 +96,65 @@ afterEach(() => {
 });
 
 describe("workspace interactions", () => {
+  it("offers patient actions and starts a chat from the patient row", async () => {
+    const patient = { id: "patient-reva", display_name: "Reva", local_patient_number: "DEMO-43",
+      date_of_birth: null, created_at: chat.created_at };
+    vi.mocked(api.patients).mockResolvedValue({ items: [patient] });
+    vi.mocked(api.patient).mockResolvedValue(patient);
+    vi.mocked(api.patientChats).mockResolvedValue({ items: [] });
+    await renderWorkspace();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: /Open menu · Reva/ }));
+    expect(screen.getByRole("menuitem", { name: "Patient details" })).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).toBeNull();
+    await user.click(screen.getByRole("button", { name: /New patient chat · Reva/ }));
+    expect(await screen.findByText(/Patient context · Reva/)).toBeTruthy();
+    expect(api.patientChats).toHaveBeenCalledWith(patient.id);
+  });
+
+  it("expands and collapses a patient's chats without leaving the current view", async () => {
+    const patient = { id: "patient-reva", display_name: "Reva", local_patient_number: "DEMO-43",
+      date_of_birth: null, created_at: chat.created_at };
+    vi.mocked(api.patients).mockResolvedValue({ items: [patient] });
+    vi.mocked(api.patientChats).mockResolvedValue({ items: [{ ...chat, context: "patient", patient_id: patient.id }] });
+    await renderWorkspace();
+    const user = userEvent.setup();
+    const row = await screen.findByRole("button", { name: "Reva" });
+    await user.type(screen.getByTestId("message-input"), "Unsent draft");
+    await user.click(row);
+    expect(await screen.findByRole("button", { name: chat.title })).toBeTruthy();
+    expect(row.getAttribute("aria-expanded")).toBe("true");
+    expect((screen.getByTestId("message-input") as HTMLTextAreaElement).value).toBe("Unsent draft");
+    await user.click(row);
+    expect(row.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("button", { name: chat.title })).toBeNull();
+  });
+
+  it("creates and reopens chats inside the selected patient container", async () => {
+    const patient = { id: "patient-asha", display_name: "Fictional Asha", local_patient_number: "DEMO-42",
+      date_of_birth: null, created_at: chat.created_at };
+    const linked: ChatDetail = { ...chat, id: "patient-chat", context: "patient", patient_id: patient.id, patient };
+    vi.mocked(api.patients).mockResolvedValue({ items: [patient] });
+    vi.mocked(api.patient).mockResolvedValue(patient);
+    vi.mocked(api.patientChats).mockResolvedValue({ items: [] });
+    vi.mocked(api.create).mockResolvedValue(linked);
+    vi.mocked(api.chat).mockResolvedValue(linked);
+    await renderWorkspace();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: /Open menu · Fictional Asha/ }));
+    await user.click(screen.getByRole("menuitem", { name: "Open patient workspace" }));
+    expect(await screen.findByText("No chats for this patient yet.")).toBeTruthy();
+    await user.click(screen.getAllByRole("button", { name: "New patient chat" })[0]);
+    await user.type(await screen.findByTestId("message-input"), "Fictional consultation");
+    await user.click(screen.getByTestId("send-message"));
+    await waitFor(() => expect(api.create).toHaveBeenCalledWith("Fictional consultation", "en", patient.id));
+    expect(await screen.findByText(/Patient context · Fictional Asha/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: linked.title }));
+    await waitFor(() => expect(api.chat).toHaveBeenCalledWith(linked.id));
+    expect(api.patientChats).toHaveBeenCalledWith(patient.id);
+  });
+
   it("requires server configuration and retries when it is unavailable", async () => {
     vi.mocked(api.config).mockRejectedValueOnce(new Error("offline"));
     render(<App />);

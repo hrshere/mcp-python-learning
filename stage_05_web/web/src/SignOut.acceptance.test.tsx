@@ -11,6 +11,7 @@ vi.mock("./api", async (importOriginal) => ({
   api: {
     config: vi.fn(), chats: vi.fn(), chat: vi.fn(), create: vi.fn(), send: vi.fn(),
     source: vi.fn(), doctors: vi.fn(), signIn: vi.fn(), signOut: vi.fn(), session: vi.fn(),
+    patients: vi.fn(), patient: vi.fn(), patientChats: vi.fn(),
   },
 }));
 
@@ -46,6 +47,7 @@ beforeEach(() => {
   }));
   vi.mocked(api.signOut).mockResolvedValue(undefined);
   vi.mocked(api.chats).mockResolvedValue({ items: [] });
+  vi.mocked(api.patients).mockResolvedValue({ items: [] });
 });
 
 afterEach(() => {

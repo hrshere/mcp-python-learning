@@ -12,6 +12,7 @@ export function serverConfig(locale: Locale): UIConfig {
     themes: catalog.themes,
     default_theme: catalog.default_theme,
     features: catalog.features,
+    patient_constraints: { display_name_max_length: 120, local_patient_number_max_length: 64 },
     labels: translation.labels,
     starting_points: translation.starting_points,
   } as UIConfig;
